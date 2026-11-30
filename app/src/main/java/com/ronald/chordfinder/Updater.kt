@@ -14,6 +14,7 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.graphics.Typeface
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -233,71 +234,199 @@ object Updater {
         )).show()
     }
 
+    private const val LANES = 4
+
+    /** Ikuti redirect GitHub sampai alamat file sebenarnya. [range] mis. "bytes=0-0". */
+    private fun open(urlStr: String, range: String?): HttpURLConnection {
+        var url = URL(urlStr)
+        var hops = 0
+        while (true) {
+            val c = url.openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 15000; c.readTimeout = 30000
+            if (range != null) c.setRequestProperty("Range", range)
+            val code = c.responseCode
+            if (code in 300..399 && hops < 6) {
+                url = URL(url, c.getHeaderField("Location")); c.disconnect(); hops++; continue
+            }
+            return c
+        }
+    }
+
+    /**
+     * Unduh update dengan 4 jalur sekaligus (file dibagi 4 bagian), tampilkan kecepatan & sisa waktu,
+     * dan lanjutkan dari bagian yang sudah tersimpan kalau koneksi terputus (juga setelah aplikasi ditutup).
+     */
     private fun download(a: AppCompatActivity, r: Release) {
         val dlg = Dialog(a)
         val root = a.vbox().apply {
-            setPadding(a.dp(16), a.dp(16), a.dp(16), a.dp(16))
-            background = rounded(C.SURFACE, a.dpf(20f), a.dp(1), C.CHORD)
+            setPadding(a.dp(20), a.dp(20), a.dp(20), a.dp(16))
+            background = rounded(C.BG, a.dpf(20f), a.dp(1), C.LINE)
         }
-        root.addView(a.label("⬇ Mengunduh ${r.tag}", 17f, C.CHORD, bold = true))
+        val title = a.label("⬇ Mengunduh ${r.tag}", 18f, C.TEXT, bold = true)
+        val sub = a.label("Menyambung…", 12.5f, C.MUTED).apply { setPadding(0, a.dp(3), 0, 0) }
         val bar = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
-        root.addView(bar, lp(MATCH, WRAP).apply { topMargin = a.dp(12) })
-        val info = a.label("", 12.5f, C.MUTED)
-        root.addView(info)
+        val lanesRow = a.hbox()
+        val laneBars = (0 until LANES).map { i ->
+            val col = a.vbox()
+            col.addView(a.label("${i + 1}", 10.5f, C.MUTED))
+            val pb = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 1000
+                progressTintList = android.content.res.ColorStateList.valueOf(C.GO)
+            }
+            col.addView(pb, lp(MATCH, a.dp(6)))
+            lanesRow.addView(col, lp(0, WRAP, 1f).apply { if (i > 0) leftMargin = a.dp(6) })
+            pb
+        }
+        val big = a.label("", 15f, C.TEXT).apply { setPadding(0, a.dp(12), 0, 0) }
+        val btns = a.hbox(Gravity.END or Gravity.CENTER_VERTICAL).apply { setPadding(0, a.dp(16), 0, 0) }
+        root.addView(title); root.addView(sub)
+        root.addView(bar, lp(MATCH, WRAP).apply { topMargin = a.dp(14) })
+        root.addView(lanesRow, lp(MATCH, WRAP).apply { topMargin = a.dp(8) })
+        root.addView(big); root.addView(btns)
         dlg.setContentView(root)
         dlg.setCancelable(false)
         dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dlg.window?.setLayout(minOf((a.resources.displayMetrics.widthPixels * 0.92).toInt(), a.dp(480)), ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        val cancelFlag = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun button(t: String, primary: Boolean, run: () -> Unit) = a.label(t, 14.5f, if (primary) 0xFF000000.toInt() else C.MUTED, bold = true).apply {
+            gravity = Gravity.CENTER
+            setPadding(a.dp(if (primary) 18 else 12), a.dp(10), a.dp(if (primary) 18 else 12), a.dp(10))
+            if (primary) background = rounded(C.CHORD, a.dpf(18f))
+            setOnClickListener { run() }
+        }
+        btns.addView(button("Batal", false) { cancelFlag.set(true); dlg.dismiss() })
         dlg.show()
-        val dir = File(a.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val out = File(dir, "ChordFinder-${r.tag}.apk")
-        pool.execute {
-            var ok = false
+
+        // Bagian-bagian disimpan per versi; versi lain dibersihkan
+        val base = File(a.cacheDir, "updates").apply { mkdirs() }
+        base.listFiles()?.forEach { if (it.name != r.tag) it.deleteRecursively() }
+        val dir = File(base, r.tag).apply { mkdirs() }
+        val out = File(base, "ChordFinder-${r.tag}.apk")
+
+        Thread {
+            var total = r.size
+            var lanes = LANES
+            var error: Exception? = null
+            val t0 = System.currentTimeMillis()
+            var startBytes = 0L
             try {
-                var url = URL(r.apkUrl)
-                var c: HttpURLConnection
-                var hops = 0
-                while (true) {
-                    c = url.openConnection() as HttpURLConnection
-                    c.instanceFollowRedirects = false
-                    c.connectTimeout = 15000; c.readTimeout = 30000
-                    val code = c.responseCode
-                    if (code in 300..399 && hops < 5) {
-                        url = URL(url, c.getHeaderField("Location")); c.disconnect(); hops++; continue
-                    }
-                    break
+                // Cek ukuran & dukungan unduh per bagian (Range)
+                val probe = open(r.apkUrl, "bytes=0-0")
+                val code = probe.responseCode
+                if (code == 206) {
+                    probe.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull()?.let { total = it }
+                } else {
+                    lanes = 1
+                    probe.contentLengthLong.takeIf { it > 0 }?.let { total = it }
+                    dir.listFiles()?.forEach { it.delete() } // tanpa Range: tidak bisa dilanjutkan
                 }
-                val total = c.contentLengthLong.takeIf { it > 0 } ?: r.size
-                var got = 0L
-                c.inputStream.use { inp ->
-                    out.outputStream().use { o ->
-                        val buf = ByteArray(32 * 1024)
-                        var lastUi = 0L
-                        while (true) {
-                            val n = inp.read(buf); if (n < 0) break
-                            o.write(buf, 0, n); got += n
-                            val now = System.currentTimeMillis()
-                            if (now - lastUi > 100) {
-                                lastUi = now
-                                val g = got
-                                main.post {
-                                    if (total > 0) bar.progress = (g * 1000 / total).toInt()
-                                    info.text = "${mb(g)} / ${mb(total)}" + if (total > 0) " · ${g * 100 / total}%" else ""
+                probe.disconnect()
+                if (total <= 0) throw IllegalStateException("ukuran file tidak diketahui")
+                val per = (total + lanes - 1) / lanes
+                val starts = LongArray(lanes) { it * per }
+                val ends = LongArray(lanes) { minOf(total, (it + 1) * per) - 1 }
+                val files = Array(lanes) { File(dir, "part$it") }
+                val got = java.util.concurrent.atomic.AtomicLongArray(lanes)
+                for (i in 0 until lanes) {
+                    val len = files[i].length().coerceAtMost(ends[i] - starts[i] + 1)
+                    if (files[i].length() > len) files[i].delete()
+                    got.set(i, if (files[i].exists()) len else 0L)
+                }
+                startBytes = (0 until lanes).sumOf { got.get(it) }
+                if (startBytes > 0) AppLog.i("Unduh update ${r.tag}: lanjut dari ${mb(startBytes)}")
+                val failures = arrayOfNulls<Exception>(lanes)
+
+                val workers = (0 until lanes).map { i ->
+                    Thread {
+                        var tries = 0
+                        while (!cancelFlag.get()) {
+                            val size = ends[i] - starts[i] + 1
+                            if (got.get(i) >= size) break
+                            try {
+                                val c = open(r.apkUrl, if (lanes > 1) "bytes=${starts[i] + got.get(i)}-${ends[i]}" else null)
+                                if (lanes > 1 && c.responseCode != 206) throw IllegalStateException("server menolak unduhan per bagian (${c.responseCode})")
+                                c.inputStream.use { inp ->
+                                    java.io.FileOutputStream(files[i], true).use { o ->
+                                        val buf = ByteArray(64 * 1024)
+                                        while (!cancelFlag.get()) {
+                                            val n = inp.read(buf); if (n < 0) break
+                                            o.write(buf, 0, n)
+                                            got.addAndGet(i, n.toLong())
+                                        }
+                                    }
                                 }
+                                c.disconnect()
+                                tries = 0
+                            } catch (e: Exception) {
+                                if (cancelFlag.get()) break
+                                tries++
+                                AppLog.w("Unduh update: jalur ${i + 1} terputus (${e.javaClass.simpleName}), coba lagi $tries/3")
+                                if (tries > 3) { failures[i] = e; break }
+                                Thread.sleep(1500L * tries)
                             }
+                        }
+                    }.apply { start() }
+                }
+
+                // Tampilan: kecepatan dari 2 detik terakhir
+                val hist = ArrayDeque<Pair<Long, Long>>()
+                while (workers.any { it.isAlive } && !cancelFlag.get()) {
+                    Thread.sleep(250)
+                    val now = System.currentTimeMillis()
+                    val sum = (0 until lanes).sumOf { got.get(it) }
+                    hist.addLast(now to sum)
+                    while (hist.size > 1 && now - hist.first().first > 2000) hist.removeFirst()
+                    val speed = if (hist.size > 1) (sum - hist.first().second) * 1000.0 / (now - hist.first().first) else 0.0
+                    val left = if (speed > 1) ((total - sum) / speed).toLong() else -1
+                    val laneP = IntArray(lanes) { (got.get(it) * 1000 / (ends[it] - starts[it] + 1)).toInt() }
+                    main.post {
+                        bar.progress = (sum * 1000 / total).toInt()
+                        sub.text = "$lanes jalur · ${"%.1f".format(speed / 1_048_576).replace('.', ',')} MB/s" +
+                            if (left >= 0) " · sisa ± ${if (left >= 60) "${left / 60} menit ${left % 60} detik" else "$left detik"}" else ""
+                        laneBars.forEachIndexed { k, pb -> pb.progress = if (k < lanes) laneP[k] else 0; (pb.parent as View).alpha = if (k < lanes) 1f else 0.3f }
+                        big.text = android.text.SpannableStringBuilder().apply {
+                            val s0 = length; append(mb(sum).removeSuffix(" MB"))
+                            setSpan(ForegroundColorSpan(C.CHORD), s0, length, 0); setSpan(StyleSpan(Typeface.BOLD), s0, length, 0)
+                            append(" / ${mb(total)}")
                         }
                     }
                 }
-                c.disconnect()
-                ok = total <= 0 || got >= total
-            } catch (e: Exception) { ok = false; AppLog.e("Gagal unduh update", e) }
-            main.post {
-                dlg.dismiss()
-                if (!ok) {
-                    Toast.makeText(a, "Unduhan gagal. Coba lagi lewat ⋮ → Cek update.", Toast.LENGTH_LONG).show()
-                } else install(a, out)
+                workers.forEach { it.join() }
+                if (cancelFlag.get()) { AppLog.i("Unduh update ${r.tag}: dibatalkan di ${mb((0 until lanes).sumOf { got.get(it) })}"); return@Thread }
+                failures.firstOrNull { it != null }?.let { throw it }
+                // Gabungkan bagian-bagian
+                out.outputStream().use { o -> for (f in files) f.inputStream().use { it.copyTo(o) } }
+                if (out.length() != total) {
+                    out.delete(); dir.deleteRecursively()
+                    throw IllegalStateException("ukuran file tidak cocok")
+                }
+                dir.deleteRecursively()
+                val secs = (System.currentTimeMillis() - t0) / 1000.0
+                val avg = (total - startBytes) / 1_048_576.0 / secs.coerceAtLeast(0.1)
+                AppLog.i("Unduh update ${r.tag}: ${mb(total)} dalam ${secs.toInt()} dtk · rata2 ${"%.1f".format(avg)} MB/s · $lanes jalur")
+            } catch (e: Exception) {
+                error = e
+                AppLog.e("Gagal unduh update", e)
             }
-        }
+            if (cancelFlag.get()) return@Thread
+            main.post {
+                if (error == null) { dlg.dismiss(); install(a, out); return@post }
+                // Terputus: tawarkan lanjut dari bagian yang sudah tersimpan
+                val saved = dir.listFiles()?.sumOf { it.length() } ?: 0L
+                title.text = "⏸ Unduhan terputus"
+                sub.text = "${mb(saved)} dari ${mb(total)} sudah tersimpan"
+                bar.progress = if (total > 0) (saved * 1000 / total).toInt() else 0
+                bar.progressTintList = android.content.res.ColorStateList.valueOf(0xFF777777.toInt())
+                lanesRow.visibility = View.GONE
+                big.text = if (saved > 0) "Koneksi terputus. Lanjutkan dari ${mb(saved)}?" else "Koneksi terputus. Coba lagi?"
+                btns.removeAllViews()
+                btns.addView(button("Batal", false) { dlg.dismiss() })
+                btns.addView(button(if (saved > 0) "▶ Lanjutkan" else "▶ Coba lagi", true) { dlg.dismiss(); download(a, r) },
+                    lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
+            }
+        }.start()
     }
 
     private fun install(a: AppCompatActivity, apk: File) {
