@@ -90,7 +90,6 @@ class MainActivity : AppCompatActivity() {
         // Buka Koleksi kalau sudah ada lagu tersimpan
         Guide.init(this)
         SongStore.migrateKeyButton(this)
-        Updater.autoCheck(this)
         // Buka Koleksi kalau sudah ada lagu tersimpan
         showPage(if (SongStore.all(this).isEmpty()) 0 else 1)
         handleShare(intent)
@@ -123,6 +122,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         Updater.onResume(this)
+        // Setiap kali aplikasi dibuka (atau kembali ke depan): cek update diam-diam
+        Updater.autoCheck(this)
         newsDot.visibility = if (Updater.hasUnreadNews(this)) View.VISIBLE else View.GONE
         if (!onlineMode) refreshLibrary()
     }

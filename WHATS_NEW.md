@@ -1,5 +1,4 @@
-- ⛶ **Full screen + Chord only:** the ⛶ button hides the title, video, lists and controls so the whole screen (or floating window) shows chords. Tap the screen for a small bar: exit, ‹ › next song in the worship list, **Chord only** (lyrics hidden, chords per section with numbers, shrunk to fit), A−/A+, auto-scroll and metronome. The screen stays on and the choice is remembered.
-- ☰ **Side menu:** the top tabs are gone. A softly glowing yellow line on the left edge opens the menu: Cari Online, Koleksi, Favorit, Daftar ibadah, Tempel chord and Panduan.
-- 📅 **"+ Daftar" button** on the song screen: add the song to a worship list date (or a new list) together with the key you're playing in.
-- ✨ **New update pop-ups:** a version timeline with NEW / FIX labels for "update available", "updated to vX" and the history in ⋮ → Apa yang baru.
-- 🔧 **Fix:** ×2 / ÷2 now also change the video-sync tempo, so the ◂ / ▸ 20 ms buttons no longer bring back the old tempo.
+- ⚡ **Faster update downloads:** the update is downloaded over 4 connections at once, with the speed (MB/s) and time left shown.
+- ⏸ **Resume:** if the connection drops, it retries automatically and then offers ▶ Lanjutkan from where it stopped, even after closing the app.
+- 🔄 **Checks for updates every time the app is opened**, quietly in the background; the card only appears when there's a new version.
+- 🧾 The app log records each download's average speed.

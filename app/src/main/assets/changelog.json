@@ -1,4 +1,10 @@
 [
+  {"v": "1.0.16", "date": "30 Nov 2026", "items": [
+    ["new", "Faster update downloads over 4 connections, with speed and time left"],
+    ["new", "Interrupted downloads continue from where they stopped (▶ Lanjutkan)"],
+    ["new", "Checks for updates every time the app is opened, quietly in the background"],
+    ["new", "App log records the average download speed"]
+  ]},
   {"v": "1.0.15", "date": "30 Nov 2026", "items": [
     ["new", "Full screen + Chord only: chords fill the whole screen or floating window; tap for a small bar (exit, next song, Chord only, text size, scroll, metronome)"],
     ["new", "Hidden side menu with a glowing edge line: Cari Online, Koleksi, Favorit, Daftar ibadah"],

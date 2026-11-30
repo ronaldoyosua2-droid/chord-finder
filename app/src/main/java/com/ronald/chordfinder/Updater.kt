@@ -56,9 +56,14 @@ object Updater {
     private fun sp(a: AppCompatActivity) = a.getSharedPreferences("prefs", AppCompatActivity.MODE_PRIVATE)
 
     /** Dipanggil saat aplikasi dibuka: maksimal sekali sehari. */
+    private var lastAuto = 0L
+    private var cardShowing = false
+
+    /** Setiap kali aplikasi dibuka: cek update diam-diam (paling sering sekali per menit). */
     fun autoCheck(a: AppCompatActivity) {
-        val last = sp(a).getLong("updCheck", 0)
-        if (System.currentTimeMillis() - last < DAY) return
+        val now = System.currentTimeMillis()
+        if (now - lastAuto < 60_000 || cardShowing) return
+        lastAuto = now
         check(a, manual = false)
     }
 
@@ -223,35 +228,22 @@ object Updater {
     private fun mb(b: Long) = String.format("%.1f MB", b / 1048576.0).replace('.', ',')
 
     private fun showCard(a: AppCompatActivity, r: Release) {
+        if (cardShowing) return
+        cardShowing = true
         val cur = versionName(a)
         val newEntry = VerEntry(r.tag.removePrefix("v"), listOf(r.date, if (r.size > 0) mb(r.size) else "")
             .filter { it.isNotEmpty() }.joinToString(" · "), r.items, "(baru)")
         val entries = listOf(newEntry) + localEntries(a).filter { it.v == cur }.map { it.copy(note = "· terpasang") }
-        timelineDialog(a, "⬇ Update tersedia", "Terpasang: v$cur", entries, listOf(
+        val card = timelineDialog(a, "⬇ Update tersedia", "Terpasang: v$cur", entries, listOf(
             "Lewati" to { d: Dialog -> sp(a).edit().putInt("updSkip", r.build).apply(); d.dismiss() },
             "Nanti" to { d: Dialog -> d.dismiss() },
             "⬇ Update sekarang" to { d: Dialog -> d.dismiss(); download(a, r) },
-        )).show()
+        ))
+        card.setOnDismissListener { cardShowing = false }
+        card.show()
     }
 
     private const val LANES = 4
-
-    /** Ikuti redirect GitHub sampai alamat file sebenarnya. [range] mis. "bytes=0-0". */
-    private fun open(urlStr: String, range: String?): HttpURLConnection {
-        var url = URL(urlStr)
-        var hops = 0
-        while (true) {
-            val c = url.openConnection() as HttpURLConnection
-            c.instanceFollowRedirects = false
-            c.connectTimeout = 15000; c.readTimeout = 30000
-            if (range != null) c.setRequestProperty("Range", range)
-            val code = c.responseCode
-            if (code in 300..399 && hops < 6) {
-                url = URL(url, c.getHeaderField("Location")); c.disconnect(); hops++; continue
-            }
-            return c
-        }
-    }
 
     /**
      * Unduh update dengan 4 jalur sekaligus (file dibagi 4 bagian), tampilkan kecepatan & sisa waktu,
@@ -289,132 +281,41 @@ object Updater {
         dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dlg.window?.setLayout(minOf((a.resources.displayMetrics.widthPixels * 0.92).toInt(), a.dp(480)), ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        val cancelFlag = java.util.concurrent.atomic.AtomicBoolean(false)
+        // Bagian-bagian disimpan per versi; versi lain dibersihkan
+        val base = File(a.cacheDir, "updates").apply { mkdirs() }
+        base.listFiles()?.forEach { if (it.name != r.tag) it.deleteRecursively() }
+        val dir = File(base, r.tag)
+        val out = File(base, "ChordFinder-${r.tag}.apk")
+        val dl = com.ronald.chordfinder.music.Downloader(r.apkUrl, dir, LANES) { AppLog.w("Unduh update: $it") }
+
         fun button(t: String, primary: Boolean, run: () -> Unit) = a.label(t, 14.5f, if (primary) 0xFF000000.toInt() else C.MUTED, bold = true).apply {
             gravity = Gravity.CENTER
             setPadding(a.dp(if (primary) 18 else 12), a.dp(10), a.dp(if (primary) 18 else 12), a.dp(10))
             if (primary) background = rounded(C.CHORD, a.dpf(18f))
             setOnClickListener { run() }
         }
-        btns.addView(button("Batal", false) { cancelFlag.set(true); dlg.dismiss() })
+        btns.addView(button("Batal", false) { dl.cancel.set(true); dlg.dismiss() })
         dlg.show()
 
-        // Bagian-bagian disimpan per versi; versi lain dibersihkan
-        val base = File(a.cacheDir, "updates").apply { mkdirs() }
-        base.listFiles()?.forEach { if (it.name != r.tag) it.deleteRecursively() }
-        val dir = File(base, r.tag).apply { mkdirs() }
-        val out = File(base, "ChordFinder-${r.tag}.apk")
-
-        Thread {
-            var total = r.size
-            var lanes = LANES
+        val t0 = System.currentTimeMillis()
+        val worker = Thread {
             var error: Exception? = null
-            val t0 = System.currentTimeMillis()
-            var startBytes = 0L
-            try {
-                // Cek ukuran & dukungan unduh per bagian (Range)
-                val probe = open(r.apkUrl, "bytes=0-0")
-                val code = probe.responseCode
-                if (code == 206) {
-                    probe.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull()?.let { total = it }
-                } else {
-                    lanes = 1
-                    probe.contentLengthLong.takeIf { it > 0 }?.let { total = it }
-                    dir.listFiles()?.forEach { it.delete() } // tanpa Range: tidak bisa dilanjutkan
-                }
-                probe.disconnect()
-                if (total <= 0) throw IllegalStateException("ukuran file tidak diketahui")
-                val per = (total + lanes - 1) / lanes
-                val starts = LongArray(lanes) { it * per }
-                val ends = LongArray(lanes) { minOf(total, (it + 1) * per) - 1 }
-                val files = Array(lanes) { File(dir, "part$it") }
-                val got = java.util.concurrent.atomic.AtomicLongArray(lanes)
-                for (i in 0 until lanes) {
-                    val len = files[i].length().coerceAtMost(ends[i] - starts[i] + 1)
-                    if (files[i].length() > len) files[i].delete()
-                    got.set(i, if (files[i].exists()) len else 0L)
-                }
-                startBytes = (0 until lanes).sumOf { got.get(it) }
-                if (startBytes > 0) AppLog.i("Unduh update ${r.tag}: lanjut dari ${mb(startBytes)}")
-                val failures = arrayOfNulls<Exception>(lanes)
-
-                val workers = (0 until lanes).map { i ->
-                    Thread {
-                        var tries = 0
-                        while (!cancelFlag.get()) {
-                            val size = ends[i] - starts[i] + 1
-                            if (got.get(i) >= size) break
-                            try {
-                                val c = open(r.apkUrl, if (lanes > 1) "bytes=${starts[i] + got.get(i)}-${ends[i]}" else null)
-                                if (lanes > 1 && c.responseCode != 206) throw IllegalStateException("server menolak unduhan per bagian (${c.responseCode})")
-                                c.inputStream.use { inp ->
-                                    java.io.FileOutputStream(files[i], true).use { o ->
-                                        val buf = ByteArray(64 * 1024)
-                                        while (!cancelFlag.get()) {
-                                            val n = inp.read(buf); if (n < 0) break
-                                            o.write(buf, 0, n)
-                                            got.addAndGet(i, n.toLong())
-                                        }
-                                    }
-                                }
-                                c.disconnect()
-                                tries = 0
-                            } catch (e: Exception) {
-                                if (cancelFlag.get()) break
-                                tries++
-                                AppLog.w("Unduh update: jalur ${i + 1} terputus (${e.javaClass.simpleName}), coba lagi $tries/3")
-                                if (tries > 3) { failures[i] = e; break }
-                                Thread.sleep(1500L * tries)
-                            }
-                        }
-                    }.apply { start() }
-                }
-
-                // Tampilan: kecepatan dari 2 detik terakhir
-                val hist = ArrayDeque<Pair<Long, Long>>()
-                while (workers.any { it.isAlive } && !cancelFlag.get()) {
-                    Thread.sleep(250)
-                    val now = System.currentTimeMillis()
-                    val sum = (0 until lanes).sumOf { got.get(it) }
-                    hist.addLast(now to sum)
-                    while (hist.size > 1 && now - hist.first().first > 2000) hist.removeFirst()
-                    val speed = if (hist.size > 1) (sum - hist.first().second) * 1000.0 / (now - hist.first().first) else 0.0
-                    val left = if (speed > 1) ((total - sum) / speed).toLong() else -1
-                    val laneP = IntArray(lanes) { (got.get(it) * 1000 / (ends[it] - starts[it] + 1)).toInt() }
-                    main.post {
-                        bar.progress = (sum * 1000 / total).toInt()
-                        sub.text = "$lanes jalur · ${"%.1f".format(speed / 1_048_576).replace('.', ',')} MB/s" +
-                            if (left >= 0) " · sisa ± ${if (left >= 60) "${left / 60} menit ${left % 60} detik" else "$left detik"}" else ""
-                        laneBars.forEachIndexed { k, pb -> pb.progress = if (k < lanes) laneP[k] else 0; (pb.parent as View).alpha = if (k < lanes) 1f else 0.3f }
-                        big.text = android.text.SpannableStringBuilder().apply {
-                            val s0 = length; append(mb(sum).removeSuffix(" MB"))
-                            setSpan(ForegroundColorSpan(C.CHORD), s0, length, 0); setSpan(StyleSpan(Typeface.BOLD), s0, length, 0)
-                            append(" / ${mb(total)}")
-                        }
-                    }
-                }
-                workers.forEach { it.join() }
-                if (cancelFlag.get()) { AppLog.i("Unduh update ${r.tag}: dibatalkan di ${mb((0 until lanes).sumOf { got.get(it) })}"); return@Thread }
-                failures.firstOrNull { it != null }?.let { throw it }
-                // Gabungkan bagian-bagian
-                out.outputStream().use { o -> for (f in files) f.inputStream().use { it.copyTo(o) } }
-                if (out.length() != total) {
-                    out.delete(); dir.deleteRecursively()
-                    throw IllegalStateException("ukuran file tidak cocok")
-                }
-                dir.deleteRecursively()
-                val secs = (System.currentTimeMillis() - t0) / 1000.0
-                val avg = (total - startBytes) / 1_048_576.0 / secs.coerceAtLeast(0.1)
-                AppLog.i("Unduh update ${r.tag}: ${mb(total)} dalam ${secs.toInt()} dtk · rata2 ${"%.1f".format(avg)} MB/s · $lanes jalur")
-            } catch (e: Exception) {
-                error = e
-                AppLog.e("Gagal unduh update", e)
+            try { dl.run(out, r.size) } catch (e: Exception) { error = e; AppLog.e("Gagal unduh update", e) }
+            if (dl.cancel.get()) {
+                AppLog.i("Unduh update ${r.tag}: dibatalkan, ${mb(dl.savedBytes())} tersimpan")
+                return@Thread
             }
-            if (cancelFlag.get()) return@Thread
+            if (error == null) {
+                val secs = (System.currentTimeMillis() - t0) / 1000.0
+                val avg = (dl.total - dl.resumedFrom) / 1_048_576.0 / secs.coerceAtLeast(0.1)
+                AppLog.i("Unduh update ${r.tag}: ${mb(dl.total)} dalam ${secs.toInt()} dtk · rata2 ${"%.1f".format(avg)} MB/s · ${dl.lanes} jalur" +
+                    if (dl.resumedFrom > 0) " · lanjut dari ${mb(dl.resumedFrom)}" else "")
+            }
             main.post {
                 if (error == null) { dlg.dismiss(); install(a, out); return@post }
                 // Terputus: tawarkan lanjut dari bagian yang sudah tersimpan
-                val saved = dir.listFiles()?.sumOf { it.length() } ?: 0L
+                val saved = dl.savedBytes()
+                val total = if (dl.total > 0) dl.total else r.size
                 title.text = "⏸ Unduhan terputus"
                 sub.text = "${mb(saved)} dari ${mb(total)} sudah tersimpan"
                 bar.progress = if (total > 0) (saved * 1000 / total).toInt() else 0
@@ -426,7 +327,40 @@ object Updater {
                 btns.addView(button(if (saved > 0) "▶ Lanjutkan" else "▶ Coba lagi", true) { dlg.dismiss(); download(a, r) },
                     lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
             }
-        }.start()
+        }
+        worker.start()
+
+        // Tampilan: kecepatan dari 2 detik terakhir
+        val hist = ArrayDeque<Pair<Long, Long>>()
+        val tick = object : Runnable {
+            override fun run() {
+                if (!worker.isAlive || dl.cancel.get()) return
+                val total = dl.total
+                if (total > 0) {
+                    if (dl.resumedFrom > 0 && hist.isEmpty()) AppLog.i("Unduh update ${r.tag}: lanjut dari ${mb(dl.resumedFrom)}")
+                    val now = System.currentTimeMillis()
+                    val sum = dl.bytes()
+                    hist.addLast(now to sum)
+                    while (hist.size > 1 && now - hist.first().first > 2000) hist.removeFirst()
+                    val speed = if (hist.size > 1) (sum - hist.first().second) * 1000.0 / (now - hist.first().first) else 0.0
+                    val left = if (speed > 1) ((total - sum) / speed).toLong() else -1
+                    bar.progress = (sum * 1000 / total).toInt()
+                    sub.text = "${dl.lanes} jalur · ${"%.1f".format(speed / 1_048_576).replace('.', ',')} MB/s" +
+                        if (left >= 0) " · sisa ± ${if (left >= 60) "${left / 60} menit ${left % 60} detik" else "$left detik"}" else ""
+                    laneBars.forEachIndexed { k, pb ->
+                        pb.progress = (dl.laneFraction(k) * 1000).toInt()
+                        (pb.parent as View).alpha = if (k < dl.lanes) 1f else 0.3f
+                    }
+                    big.text = SpannableStringBuilder().apply {
+                        val s0 = length; append(mb(sum).removeSuffix(" MB"))
+                        setSpan(ForegroundColorSpan(C.CHORD), s0, length, 0); setSpan(StyleSpan(Typeface.BOLD), s0, length, 0)
+                        append(" / ${mb(total)}")
+                    }
+                }
+                main.postDelayed(this, 250)
+            }
+        }
+        main.post(tick)
     }
 
     private fun install(a: AppCompatActivity, apk: File) {
