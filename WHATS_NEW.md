@@ -1,3 +1,5 @@
-- 🔗 **Automatic video sync with AI:** after 🎤 Deteksi with "Langsung dari HP", the AI also finds where the beats (and beat 1 of each bar) fall in the video, saves it as the song's sync and turns on **♩ Ikut video**. Just press ▶ on the video and the metronome plays along, following pause and seeking. No manual tapping needed.
-- 🧾 The app log now records when the metronome starts/stops following the video and the average difference between metronome and video every 30 seconds.
-- 🎯 More precise BPM when the AI misses a beat or two.
+- ⛶ **Full screen + Chord only:** the ⛶ button hides the title, video, lists and controls so the whole screen (or floating window) shows chords. Tap the screen for a small bar: exit, ‹ › next song in the worship list, **Chord only** (lyrics hidden, chords per section with numbers, shrunk to fit), A−/A+, auto-scroll and metronome. The screen stays on and the choice is remembered.
+- ☰ **Side menu:** the top tabs are gone. A softly glowing yellow line on the left edge opens the menu: Cari Online, Koleksi, Favorit, Daftar ibadah, Tempel chord and Panduan.
+- 📅 **"+ Daftar" button** on the song screen: add the song to a worship list date (or a new list) together with the key you're playing in.
+- ✨ **New update pop-ups:** a version timeline with NEW / FIX labels for "update available", "updated to vX" and the history in ⋮ → Apa yang baru.
+- 🔧 **Fix:** ×2 / ÷2 now also change the video-sync tempo, so the ◂ / ▸ 20 ms buttons no longer bring back the old tempo.

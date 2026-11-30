@@ -46,6 +46,8 @@ interface MetroHost {
     fun videoTimeAt(wallMs: Long): Double?
     /** Simpan sinkron (seperti ♩ Sinkron manual) dan nyalakan "Ikut video". */
     fun applyAutoSync(bpm: Double, offsetSec: Double)
+    /** ×2 / ÷2: ikut ubah tempo sinkron video (posisi ketukan 1 tetap). */
+    fun scaleSync(factor: Double)
 }
 
 /** Semua tampilan metronom: tombol, bar ketukan, hitungan besar, panel atur, editor urutan. */
@@ -396,8 +398,8 @@ class MetroUi(private val a: AppCompatActivity, private val host: MetroHost) : M
         tools.addView(small(a.pill("🎤 Deteksi") {
             detectStart { v -> setBpm(v) }
         }), lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
-        tools.addView(small(a.pill("×2") { setBpm(bpm() * 2) }), lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
-        tools.addView(small(a.pill("÷2") { setBpm(bpm() / 2) }), lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
+        tools.addView(small(a.pill("×2") { setBpm(bpm() * 2); host.scaleSync(2.0) }), lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
+        tools.addView(small(a.pill("÷2") { setBpm(bpm() / 2); host.scaleSync(0.5) }), lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
         box.addView(scrollRow(tools).apply { layoutParams = lp(MATCH, WRAP) })
 
         // Birama

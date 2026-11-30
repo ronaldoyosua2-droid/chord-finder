@@ -104,6 +104,17 @@ class SongActivity : AppCompatActivity() {
     private lateinit var keyBtn: TextView
     private lateinit var numBtn: TextView
     private lateinit var saveBtn: TextView
+    private lateinit var addListBtn: TextView
+    // ⛶ Layar penuh
+    private lateinit var topBar: View
+    private var setNavView: View? = null
+    private lateinit var beatBarView: View
+    private lateinit var panelView: View
+    private lateinit var playerWrap: FrameLayout
+    private lateinit var miniBar: LinearLayout
+    private lateinit var chordOnlyBtn: TextView
+    private var fullscreen = false
+    private val hideMini = Runnable { miniBar.animate().alpha(0f).setDuration(200).withEndAction { miniBar.visibility = View.GONE }.start() }
     private lateinit var playBtn: TextView
     private lateinit var ytBtn: TextView
     private lateinit var scroll: ScrollView
@@ -177,6 +188,7 @@ class SongActivity : AppCompatActivity() {
             override fun pauseVideo() { this@SongActivity.player?.evaluateJavascript("pause()", null) }
             override fun videoTimeAt(wallMs: Long): Double? = this@SongActivity.videoTimeAt(wallMs)
             override fun applyAutoSync(bpm: Double, offsetSec: Double) = this@SongActivity.applyAutoSync(bpm, offsetSec)
+            override fun scaleSync(factor: Double) = this@SongActivity.scaleSync(factor)
             override fun requestCapture(done: (Int, Intent?) -> Unit) = this@SongActivity.requestCapture(done)
         })
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -187,7 +199,15 @@ class SongActivity : AppCompatActivity() {
         updateSongNote()
         updateYtCard()
         if (song.ytId.isEmpty()) autoSearch()
-        body.postDelayed({ if (!isFinishing) Guide.maybeStart(this, Guide.SONG, guideSteps()) }, 500)
+        // Tombol Kembali: keluar dari layar penuh dulu
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (fullscreen) setFullscreen(false)
+                else { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
+            }
+        })
+        if (Prefs.fullscreen(this)) body.post { if (!isFinishing) setFullscreen(true) }
+        else body.postDelayed({ if (!isFinishing) Guide.maybeStart(this, Guide.SONG, guideSteps()) }, 500)
     }
 
     /** Panduan layar lagu (5 langkah). */
@@ -283,14 +303,20 @@ class SongActivity : AppCompatActivity() {
             persistIfSaved()
             updateTop()
         }
+        top.addView(iconBtn("⛶") { setFullscreen(true) })
         top.addView(starView)
         top.addView(iconBtn("⋮") { v -> menu(v) })
         root.addView(top)
-        buildSetNav()?.let { root.addView(it) }
+        topBar = top
+        setNavView = buildSetNav()?.also { root.addView(it) }
 
         root.addView(buildYtCard())
-        root.addView(buildPlayer())
-        root.addView(metro.buildBeatBar())
+        // Pemutar dibungkus supaya di layar penuh bisa "dikecilkan" tanpa menghentikan video
+        playerWrap = FrameLayout(this)
+        playerWrap.addView(buildPlayer(), FrameLayout.LayoutParams(MATCH, WRAP))
+        root.addView(playerWrap, lp(MATCH, WRAP))
+        beatBarView = metro.buildBeatBar()
+        root.addView(beatBarView)
         root.addView(buildModBanner())
         songNoteView = label("", 13.5f, C.TEXT).apply {
             setPadding(dp(12), dp(8), dp(12), dp(8))
@@ -318,12 +344,17 @@ class SongActivity : AppCompatActivity() {
             if (e.action == MotionEvent.ACTION_DOWN) lastTouchY = e.y
             false
         }
-        body.setOnClickListener { if (scrolling) setScrolling(false) }
-        body.setOnLongClickListener { lineMenu(); true }
+        body.setOnClickListener {
+            if (fullscreen) showMini() else if (scrolling) setScrolling(false)
+        }
+        body.setOnLongClickListener { if (!(fullscreen && Prefs.chordOnly(this))) lineMenu(); true }
         val chordFrame = FrameLayout(this)
         chordFrame.addView(scroll, FrameLayout.LayoutParams(MATCH, MATCH))
         chordFrame.addView(metro.buildOverlay(), FrameLayout.LayoutParams(MATCH, MATCH))
         chordFrame.addView(buildTapPanel(), FrameLayout.LayoutParams(MATCH, MATCH))
+        chordFrame.addView(buildMiniBar(), FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM).apply {
+            setMargins(dp(10), dp(10), dp(10), dp(14))
+        })
         root.addView(chordFrame, lp(MATCH, 0, 1f))
 
         // Panel kontrol bawah
@@ -362,9 +393,12 @@ class SongActivity : AppCompatActivity() {
         row2.addView(View(this), lp(0, 1, 1f))
         saveBtn = small(pill("Simpan") { if (!saved) save() })
         row2.addView(saveBtn, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
+        addListBtn = small(pill("📅 + Daftar") { addToListSheet() }.apply { setPill(true) })
+        row2.addView(addListBtn, lp(WRAP, WRAP).apply { leftMargin = dp(6) })
         row2Scroll.addView(row2, ViewGroup.LayoutParams(MATCH, WRAP))
         panel.addView(row2Scroll)
         root.addView(panel)
+        panelView = panel
 
         updateTop()
         updateYtButton()
@@ -460,7 +494,13 @@ class SongActivity : AppCompatActivity() {
             }
             sb.append('\n')
         }
-        body.text = sb
+        if (fullscreen && Prefs.chordOnly(this)) {
+            body.text = chordOnlyText()
+            fitChordOnly()
+        } else {
+            body.text = sb
+            if (fullscreen) body.setTextSize(TypedValue.COMPLEX_UNIT_SP, Prefs.fsFontSize(this))
+        }
         updateSuggestion()
     }
 
@@ -486,6 +526,7 @@ class SongActivity : AppCompatActivity() {
         val keys = Modulation.keys(lines, song.key, song.mods)
         suggestion = Modulation.suggest(lines, keys, song.mods, song.modDismissed)
         val s = suggestion
+        if (fullscreen) { modBanner.visibility = View.GONE; return }
         if (s == null) { modBanner.visibility = View.GONE; return }
         modText.text = android.text.SpannableStringBuilder(
             "Sepertinya \"${s.sectionName}\" naik ke Do = ${Notes.keyName(s.newKey + tr)}. Pakai?").appendExp("EKSP")
@@ -686,6 +727,7 @@ class SongActivity : AppCompatActivity() {
     }
 
     private fun updateSongNote() {
+        if (fullscreen) { songNoteView.visibility = View.GONE; return }
         if (song.songNote.isBlank()) { songNoteView.visibility = View.GONE; return }
         val sb = SpannableStringBuilder()
         sb.append("📝 CATATAN LAGU\n", ForegroundColorSpan(C.NOTE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -795,6 +837,64 @@ class SongActivity : AppCompatActivity() {
         finish()
     }
 
+    /** "📅 + Daftar": pilih satu daftar ibadah, lagu (dengan kunci yang sedang dipakai) masuk ke situ. */
+    private fun addToListSheet() {
+        val (up, _) = SetlistStore.sorted(this)
+        val choices = up.take(6)
+        var picked: Setlist? = choices.firstOrNull { sl -> sl.items.none { it.songId == song.id } } ?: choices.firstOrNull()
+        val box = vbox().apply { setPadding(dp(18), dp(6), dp(18), 0) }
+        val rows = ArrayList<Pair<LinearLayout, Setlist>>()
+        lateinit var dlg: AlertDialog
+        fun paint() {
+            for ((r, sl) in rows) r.background = rounded(C.BG, dpf(12f), dp(if (sl === picked) 2 else 1), if (sl === picked) C.CHORD else C.LINE)
+        }
+        for (sl in choices) {
+            val has = sl.items.any { it.songId == song.id }
+            val d = Dates.daysFromToday(sl.date)
+            val tag = when { d == 0 -> "HARI INI · "; d == 1 -> "BESOK · "; else -> "" }
+            val r = hbox().apply { setPadding(dp(12), dp(11), dp(12), dp(11)); isClickable = true }
+            r.addView(label(Dates.pretty(sl.date), 14.5f, C.TEXT), lp(0, WRAP, 1f))
+            r.addView(label(if (has) "sudah ada" else "$tag${sl.items.size} lagu", 12f, if (has) C.MUTED else if (tag.isNotEmpty()) C.CHORD else C.MUTED))
+            r.setOnClickListener { picked = sl; paint() }
+            box.addView(r, lp(MATCH, WRAP).apply { bottomMargin = dp(8) })
+            rows.add(r to sl)
+        }
+        box.addView(hbox().apply {
+            setPadding(dp(12), dp(11), dp(12), dp(11)); isClickable = true
+            background = rounded(C.BG, dpf(12f), dp(1), C.LINE)
+            addView(label("＋ Daftar baru…", 14.5f, C.TEXT))
+            setOnClickListener {
+                dlg.dismiss()
+                if (!saved) save()
+                SetlistDialogs.create(this@SongActivity, null) { sl ->
+                    sl.items.add(SetItem(song.id, tr))
+                    SetlistStore.persist(this@SongActivity)
+                    AppLog.i("Lagu \"${song.title}\" masuk ke daftar ${sl.date}")
+                    Toast.makeText(this@SongActivity, "Masuk ke ${Dates.pretty(sl.date)}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, lp(MATCH, WRAP))
+        box.addView(label("Kunci yang sedang dipakai (Do = ${Notes.keyName(Notes.mod12(song.key + tr))}) ikut disimpan di daftar.", 12f, C.MUTED)
+            .apply { setPadding(0, dp(10), 0, 0) })
+        paint()
+        dlg = AlertDialog.Builder(this).setTitle("📅 Simpan ke daftar ibadah")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Simpan") { _, _ ->
+                val sl = picked ?: return@setPositiveButton
+                if (sl.items.any { it.songId == song.id }) {
+                    Toast.makeText(this, "Lagu ini sudah ada di ${Dates.pretty(sl.date)}", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (!saved) save()
+                sl.items.add(SetItem(song.id, tr))
+                SetlistStore.persist(this)
+                AppLog.i("Lagu \"${song.title}\" masuk ke daftar ${sl.date}")
+                Toast.makeText(this, "Masuk ke ${Dates.pretty(sl.date)}", Toast.LENGTH_SHORT).show()
+            }.show()
+        if (choices.isEmpty()) dlg.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+    }
+
     /** Centang tanggal mana saja lagu ini dimainkan; tampilkan riwayat. */
     private fun setlistSheet() {
         if (!saved) save()
@@ -877,6 +977,14 @@ class SongActivity : AppCompatActivity() {
         if (metro.isRunning && !metro.syncRunning) metro.stop(byUser = false)
         updateSyncTools()
         metro.refreshButton()
+    }
+
+    private fun scaleSync(factor: Double) {
+        if (!song.hasSync) return
+        song.syncBpm = (song.syncBpm * factor).coerceIn(20.0, 320.0)
+        persistIfSaved()
+        AppLog.i("Sinkron: tempo ${if (factor > 1) "×2" else "÷2"} → ${"%.1f".format(song.syncBpm)} BPM")
+        if (metro.syncRunning) metro.startSynced(videoNow())
     }
 
     // catatan selisih metronom vs video (rata-rata tiap 30 detik)
@@ -1094,6 +1202,7 @@ class SongActivity : AppCompatActivity() {
     }
 
     private fun updateYtCard() {
+        if (fullscreen) { ytCard.visibility = View.GONE; return }
         val playerOpen = playerBox.visibility == View.VISIBLE
         when {
             playerOpen -> ytCard.visibility = View.GONE
@@ -1388,9 +1497,159 @@ class SongActivity : AppCompatActivity() {
     }
 
     private fun font(d: Float) {
+        if (fullscreen) {
+            val v = (Prefs.fsFontSize(this) + d).coerceIn(9f, 40f)
+            Prefs.setFsFontSize(this, v)
+            body.setTextSize(TypedValue.COMPLEX_UNIT_SP, v)
+            if (Prefs.chordOnly(this)) fitChordOnly()
+            return
+        }
         val v = (Prefs.fontSize(this) + d).coerceIn(9f, 30f)
         Prefs.setFontSize(this, v)
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, v)
+    }
+
+    // ---------------------------------------------------- ⛶ Layar penuh
+
+    private fun buildMiniBar(): View {
+        miniBar = hbox(Gravity.CENTER).apply {
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            background = rounded(0xF2141414.toInt(), dpf(18f), dp(1), C.LINE)
+            visibility = View.GONE
+            elevation = dpf(8f)
+            isClickable = true
+        }
+        val row = hbox(Gravity.CENTER)
+        fun add(v: TextView) { row.addView(small(v).apply { setPadding(dp(9), dp(7), dp(9), dp(7)); minWidth = 0 },
+            lp(WRAP, WRAP).apply { leftMargin = dp(4) }) }
+        add(pill("✕") { setFullscreen(false) })
+        if (setItem != null) {
+            val n = setlist?.items?.size ?: 0
+            add(pill("‹ ${setIndex + 1}/$n") { goTo(setIndex - 1) }.apply { alpha = if (setIndex > 0) 1f else 0.35f })
+            add(pill("${minOf(setIndex + 2, n)}/$n ›") { goTo(setIndex + 1) }.apply { alpha = if (setIndex + 1 < n) 1f else 0.35f })
+        }
+        chordOnlyBtn = pill("Chord saja") {
+            Prefs.setChordOnly(this, !Prefs.chordOnly(this))
+            render()
+            showMini()
+        }
+        add(chordOnlyBtn)
+        add(pill("A−") { font(-1f); showMini() })
+        add(pill("A+") { font(1f); showMini() })
+        add(pill("⇣") { setScrolling(!scrolling); showMini() })
+        add(pill("♩") { if (metro.isRunning) metro.stop(byUser = true) else metro.start(); showMini() })
+        miniBar.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+        return miniBar
+    }
+
+    /** Tampilkan bar kecil selama 4 detik. */
+    private fun showMini() {
+        if (!fullscreen) return
+        chordOnlyBtn.setPill(Prefs.chordOnly(this)); small(chordOnlyBtn)
+        chordOnlyBtn.setPadding(dp(9), dp(7), dp(9), dp(7))
+        handler.removeCallbacks(hideMini)
+        miniBar.animate().cancel()
+        miniBar.alpha = 1f
+        miniBar.visibility = View.VISIBLE
+        handler.postDelayed(hideMini, 4000)
+    }
+
+    private fun setFullscreen(on: Boolean) {
+        fullscreen = on
+        Prefs.setFullscreen(this, on)
+        val v = if (on) View.GONE else View.VISIBLE
+        topBar.visibility = v
+        setNavView?.visibility = v
+        panelView.visibility = v
+        beatBarView.visibility = v
+        if (on) songNoteView.visibility = View.GONE else updateSongNote()
+        if (on) ytCard.visibility = View.GONE else updateYtCard()
+        if (on) modBanner.visibility = View.GONE else updateSuggestion()
+        // Video tetap jalan: pemutar dikecilkan jadi 1 px (ukurannya sendiri tetap) alih-alih dihentikan
+        if (on && playerBox.visibility == View.VISIBLE) {
+            playerBox.layoutParams = FrameLayout.LayoutParams(MATCH, playerBox.height.coerceAtLeast(dp(200)))
+            playerWrap.layoutParams = (playerWrap.layoutParams as LinearLayout.LayoutParams).apply { height = 1 }
+        } else {
+            playerBox.layoutParams = FrameLayout.LayoutParams(MATCH, WRAP)
+            playerWrap.layoutParams = (playerWrap.layoutParams as LinearLayout.LayoutParams).apply { height = WRAP }
+        }
+        // Layar tetap menyala, bar status/navigasi HP disembunyikan
+        if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val ctl = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+        if (on) {
+            ctl.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        } else ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (on) Prefs.fsFontSize(this) else Prefs.fontSize(this))
+        if (!on) { handler.removeCallbacks(hideMini); miniBar.visibility = View.GONE }
+        AppLog.i(if (on) "Layar penuh: masuk" + (if (Prefs.chordOnly(this)) " (chord saja)" else "") else "Layar penuh: keluar")
+        render()
+        if (on) showMini()
+    }
+
+    /** Chord saja: kecilkan tulisan secukupnya kalau lagu belum muat satu layar. */
+    private fun fitChordOnly() {
+        scroll.post {
+            val avail = scroll.height
+            if (avail <= 0) return@post
+            var size = Prefs.fsFontSize(this)
+            body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            fun h(): Int {
+                body.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                return body.measuredHeight
+            }
+            while (h() > avail && size > 10f) {
+                size -= 0.5f
+                body.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            }
+        }
+    }
+
+    /** Teks "Chord saja": nama bagian + deretan chord (angka di samping), tanpa lirik. */
+    private fun chordOnlyText(): SpannableStringBuilder {
+        val sb = SpannableStringBuilder()
+        val target = Notes.mod12(song.key + tr)
+        sb.append("Do = ${Notes.keyName(target)}\n", ForegroundColorSpan(C.MUTED), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val mode = if (mode() == NumberMode.OFF) NumberMode.OFF else NumberMode.INLINE
+        val rl = Renderer.render(lines, song.key, tr, mode, song.mods, song.notes)
+        for (r in rl) {
+            val kinds = r.spans.map { it.kind }.toSet()
+            when {
+                Span.Kind.SECTION in kinds -> {
+                    val sp = r.spans.first { it.kind == Span.Kind.SECTION }
+                    val name = r.text.substring(sp.start, sp.end).trim().trimEnd(':').trim()
+                    sb.append(name, ForegroundColorSpan(C.SECTION), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    sb.setSpan(StyleSpan(Typeface.BOLD), sb.length - name.length, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    sb.append('\n')
+                }
+                Span.Kind.MODULATION in kinds || r.note >= 0 -> {
+                    val col = if (r.note >= 0) C.NOTE else C.MOD
+                    sb.append(r.text.trim(), ForegroundColorSpan(col), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    sb.append('\n')
+                }
+                Span.Kind.CHORD in kinds -> {
+                    val chords = r.spans.filter { it.kind == Span.Kind.CHORD }
+                    var firstTok = true
+                    for (c in chords) {
+                        if (!firstTok) sb.append("  ")
+                        firstTok = false
+                        val a = sb.length
+                        sb.append(r.text.substring(c.start, c.end))
+                        sb.setSpan(ForegroundColorSpan(C.CHORD), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        sb.setSpan(StyleSpan(Typeface.BOLD), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        r.spans.firstOrNull { it.kind == Span.Kind.NUMBER && it.start in c.end..c.end + 1 }?.let { n ->
+                            val b = sb.length
+                            sb.append(r.text.substring(n.start, n.end))
+                            sb.setSpan(ForegroundColorSpan(C.NUMBER), b, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        }
+                    }
+                    sb.append('\n')
+                }
+            }
+        }
+        return sb
     }
 
     private fun setScrolling(on: Boolean) {

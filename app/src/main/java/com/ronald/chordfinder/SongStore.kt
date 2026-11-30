@@ -245,6 +245,13 @@ object Prefs {
     fun setNumberMode(ctx: Context, v: String) = sp(ctx).edit().putString("numMode", v).apply()
     fun fontSize(ctx: Context) = sp(ctx).getFloat("font", 15f)
     fun setFontSize(ctx: Context, v: Float) = sp(ctx).edit().putFloat("font", v).apply()
+    /** Layar penuh (⛶): diingat untuk lagu berikutnya. Ukuran tulisan layar penuh terpisah dari tampilan biasa. */
+    fun fullscreen(ctx: Context) = sp(ctx).getBoolean("fs", false)
+    fun setFullscreen(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("fs", v).apply()
+    fun chordOnly(ctx: Context) = sp(ctx).getBoolean("chordOnly", false)
+    fun setChordOnly(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("chordOnly", v).apply()
+    fun fsFontSize(ctx: Context) = sp(ctx).getFloat("fsFont", fontSize(ctx) + 2f)
+    fun setFsFontSize(ctx: Context, v: Float) = sp(ctx).edit().putFloat("fsFont", v).apply()
     fun source(ctx: Context) = sp(ctx).getInt("source", 0)
     // Metronom (pengaturan umum, berlaku untuk semua lagu)
     fun sound(ctx: Context) = sp(ctx).getString("mSound", "kayu")!!

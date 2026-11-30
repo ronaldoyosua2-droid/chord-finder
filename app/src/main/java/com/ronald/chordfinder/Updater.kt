@@ -30,11 +30,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
-data class Release(val tag: String, val build: Int, val body: String, val apkUrl: String, val size: Long)
+data class Release(val tag: String, val build: Int, val body: String, val apkUrl: String, val size: Long,
+                   val date: String = "", val items: List<Pair<String, String>> = emptyList())
+
+/** Satu versi di garis waktu: [items] = (new|fix, teks). */
+data class VerEntry(val v: String, val date: String, val items: List<Pair<String, String>>, val note: String = "")
 
 /** Cek & pasang update dari halaman Releases GitHub. */
 object Updater {
     private const val API = "https://api.github.com/repos/ronaldoyosua2-droid/chord-finder/releases/latest"
+    private const val CHANGELOG = "https://raw.githubusercontent.com/ronaldoyosua2-droid/chord-finder/main/app/src/main/assets/changelog.json"
     private const val DAY = 24L * 60 * 60 * 1000
     private val pool = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -92,61 +97,140 @@ object Updater {
         for (i in 0 until assets.length()) {
             val x = assets.getJSONObject(i)
             if (x.optString("name").endsWith(".apk")) {
-                return Release(tag, build, o.optString("body"), x.optString("browser_download_url"), x.optLong("size"))
+                val ver = tag.removePrefix("v")
+                // NEW/FIX untuk versi baru: dari changelog.json di GitHub; kalau gagal, dari deskripsi rilis
+                val items = try { entriesFrom(httpText(CHANGELOG)).firstOrNull { it.v == ver }?.items } catch (e: Exception) { null }
+                    ?: ReleaseText.plain(ReleaseText.whatsNew(o.optString("body"))).lines()
+                        .map { it.trim().removePrefix("•").removePrefix("-").trim() }.filter { it.isNotEmpty() }.map { "new" to it }
+                return Release(tag, build, o.optString("body"), x.optString("browser_download_url"), x.optLong("size"),
+                    prettyDate(o.optString("published_at")), items)
             }
         }
         return null
     }
 
+    private fun httpText(url: String): String {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 10000; c.readTimeout = 15000
+        return try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
+    }
+
+    private fun prettyDate(iso: String): String = try {
+        val d = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(iso.take(10))!!
+        java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("id", "ID")).format(d)
+    } catch (e: Exception) { "" }
+
+    fun entriesFrom(json: String): List<VerEntry> {
+        val arr = JSONArray(json)
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val its = o.optJSONArray("items") ?: JSONArray()
+            VerEntry(o.optString("v"), o.optString("date"),
+                (0 until its.length()).map { j -> its.getJSONArray(j).let { it.optString(0) to it.optString(1) } })
+        }
+    }
+
+    fun localEntries(a: AppCompatActivity): List<VerEntry> =
+        try { entriesFrom(a.assets.open("changelog.json").bufferedReader().readText()) } catch (e: Exception) { emptyList() }
+
+    /**
+     * Pop-up gaya garis waktu: versi pertama dengan titik kuning berpendar, sisanya lebih redup.
+     * Label NEW (hijau) / FIX (biru). [buttons]: tombol terakhir = utama (kuning).
+     */
+    fun timelineDialog(a: AppCompatActivity, title: String, subtitle: String, entries: List<VerEntry>,
+                       buttons: List<Pair<String, (Dialog) -> Unit>>, maxHeightFrac: Float = 0.55f): Dialog {
+        val dlg = Dialog(a)
+        val root = a.vbox().apply {
+            setPadding(a.dp(20), a.dp(20), a.dp(20), a.dp(16))
+            background = rounded(C.BG, a.dpf(20f), a.dp(1), C.LINE)
+        }
+        root.addView(a.label(title, 19f, C.TEXT, bold = true))
+        root.addView(a.label(subtitle, 12.5f, C.MUTED).apply { setPadding(0, a.dp(2), 0, a.dp(6)) })
+        val list = a.vbox()
+        entries.forEachIndexed { idx, e ->
+            val first = idx == 0
+            val row = a.hbox().apply { gravity = Gravity.TOP; setPadding(0, a.dp(10), 0, 0); alpha = if (first) 1f else 0.55f }
+            // titik + garis
+            val rail = a.vbox().apply { gravity = Gravity.CENTER_HORIZONTAL }
+            val dot = android.view.View(a).apply {
+                background = rounded(if (first) C.CHORD else 0xFF555555.toInt(), a.dpf(6f))
+                if (first && Build.VERSION.SDK_INT >= 28) {
+                    elevation = a.dpf(6f); outlineSpotShadowColor = C.CHORD; outlineAmbientShadowColor = C.CHORD
+                }
+            }
+            rail.addView(dot, lp(a.dp(12), a.dp(12)).apply { topMargin = a.dp(3) })
+            rail.addView(android.view.View(a).apply { setBackgroundColor(C.LINE) }, lp(a.dp(2), MATCH).apply { topMargin = a.dp(4) })
+            row.addView(rail, lp(a.dp(14), MATCH))
+            if (first) {
+                android.animation.ObjectAnimator.ofFloat(dot, "alpha", 1f, 0.45f).apply {
+                    duration = 1100; repeatMode = android.animation.ValueAnimator.REVERSE
+                    repeatCount = android.animation.ValueAnimator.INFINITE; start()
+                }
+            }
+            val col = a.vbox().apply { setPadding(a.dp(12), 0, 0, a.dp(2)) }
+            val head = SpannableStringBuilder("v" + e.v)
+            head.setSpan(StyleSpan(Typeface.BOLD), 0, head.length, 0)
+            if (e.note.isNotEmpty()) {
+                val n0 = head.length; head.append(" " + e.note)
+                head.setSpan(StyleSpan(Typeface.BOLD), n0, head.length, 0)
+            }
+            val d0 = head.length
+            head.append("  " + e.date)
+            head.setSpan(ForegroundColorSpan(C.MUTED), d0, head.length, 0)
+            head.setSpan(RelativeSizeSpan(0.82f), d0, head.length, 0)
+            col.addView(a.label("", 14.5f, C.TEXT).apply { text = head })
+            for ((kind, txt) in e.items) {
+                val line = a.hbox().apply { gravity = Gravity.TOP; setPadding(0, a.dp(7), 0, 0) }
+                val fix = kind == "fix"
+                line.addView(a.label(if (fix) "FIX" else "NEW", 10.5f, 0xFF000000.toInt(), bold = true).apply {
+                    gravity = Gravity.CENTER
+                    minWidth = a.dp(40)
+                    setPadding(a.dp(6), a.dp(2), a.dp(6), a.dp(2))
+                    background = rounded(if (fix) C.NUMBER else C.GO, a.dpf(6f))
+                }, lp(WRAP, WRAP).apply { topMargin = a.dp(1) })
+                line.addView(a.label(txt, 13.5f, C.TEXT).apply { setLineSpacing(0f, 1.12f); setPadding(a.dp(10), 0, 0, 0) }, lp(0, WRAP, 1f))
+                col.addView(line)
+            }
+            row.addView(col, lp(0, WRAP, 1f))
+            list.addView(row)
+        }
+        val sv = ScrollView(a).apply { addView(list) }
+        root.addView(sv, lp(MATCH, WRAP))
+        sv.post {
+            val max = (a.resources.displayMetrics.heightPixels * maxHeightFrac).toInt()
+            if (sv.height > max) sv.layoutParams = lp(MATCH, max)
+        }
+        val btns = a.hbox(Gravity.END or Gravity.CENTER_VERTICAL).apply { setPadding(0, a.dp(18), 0, 0) }
+        buttons.forEachIndexed { i, (t, run) ->
+            val primary = i == buttons.size - 1
+            btns.addView(a.label(t, 14.5f, if (primary) 0xFF000000.toInt() else C.MUTED, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(a.dp(if (primary) 18 else 12), a.dp(10), a.dp(if (primary) 18 else 12), a.dp(10))
+                if (primary) background = rounded(C.CHORD, a.dpf(18f))
+                isClickable = true
+                setOnClickListener { run(dlg) }
+            }, lp(WRAP, WRAP).apply { leftMargin = a.dp(6) })
+        }
+        root.addView(btns)
+        dlg.setContentView(root)
+        dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dlg.window?.setLayout(minOf((a.resources.displayMetrics.widthPixels * 0.92).toInt(), a.dp(480)),
+            ViewGroup.LayoutParams.WRAP_CONTENT)
+        return dlg
+    }
+
     private fun mb(b: Long) = String.format("%.1f MB", b / 1048576.0).replace('.', ',')
 
     private fun showCard(a: AppCompatActivity, r: Release) {
-        val dlg = Dialog(a)
-        val root = a.vbox().apply {
-            setPadding(a.dp(16), a.dp(16), a.dp(16), a.dp(12))
-            background = rounded(C.SURFACE, a.dpf(20f), a.dp(1), C.CHORD)
-        }
-        root.addView(a.label("✨ Update tersedia", 18f, C.CHORD, bold = true))
-        val v = SpannableStringBuilder("v${versionName(a)} → ")
-        val s0 = v.length
-        v.append(r.tag)
-        v.setSpan(StyleSpan(Typeface.BOLD), s0, v.length, 0)
-        v.setSpan(ForegroundColorSpan(C.TEXT), s0, v.length, 0)
-        if (r.size > 0) v.append(" · ${mb(r.size)}")
-        root.addView(a.label("", 13f, C.MUTED).apply { text = v; setPadding(0, a.dp(2), 0, a.dp(10)) })
-        val wn = ReleaseText.plain(ReleaseText.whatsNew(r.body))
-        if (wn.isNotEmpty()) {
-            val box = a.vbox().apply {
-                setPadding(a.dp(12), a.dp(10), a.dp(12), a.dp(10))
-                background = rounded(C.BG, a.dpf(12f))
-            }
-            box.addView(a.label("WHAT'S NEW", 11.5f, C.SECTION, bold = true).apply { letterSpacing = 0.05f })
-            box.addView(a.label(wn, 13f, C.TEXT).apply { setLineSpacing(0f, 1.15f); setPadding(0, a.dp(4), 0, 0) })
-            root.addView(ScrollView(a).apply { addView(box) },
-                lp(MATCH, WRAP).apply { height = minOf(a.resources.displayMetrics.heightPixels / 3, a.dp(260)) })
-        }
-        val btns = a.hbox().apply { setPadding(0, a.dp(12), 0, 0) }
-        btns.addView(a.pill("Nanti") { dlg.dismiss() }, lp(0, WRAP, 1f))
-        btns.addView(a.label("⬇ Update sekarang", 14f, 0xFF0B2A14.toInt(), bold = true).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, a.dp(10), 0, a.dp(10))
-            background = rounded(C.GO, a.dpf(18f))
-            isClickable = true
-            setOnClickListener { dlg.dismiss(); download(a, r) }
-        }, lp(0, WRAP, 1f).apply { leftMargin = a.dp(8) })
-        root.addView(btns)
-        root.addView(a.label("Lewati versi ini", 12.5f, C.MUTED).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, a.dp(10), 0, a.dp(2))
-            setOnClickListener {
-                sp(a).edit().putInt("updSkip", r.build).apply()
-                dlg.dismiss()
-            }
-        }, lp(MATCH, WRAP))
-        dlg.setContentView(root)
-        dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.92).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
-        dlg.show()
+        val cur = versionName(a)
+        val newEntry = VerEntry(r.tag.removePrefix("v"), listOf(r.date, if (r.size > 0) mb(r.size) else "")
+            .filter { it.isNotEmpty() }.joinToString(" · "), r.items, "(baru)")
+        val entries = listOf(newEntry) + localEntries(a).filter { it.v == cur }.map { it.copy(note = "· terpasang") }
+        timelineDialog(a, "⬇ Update tersedia", "Terpasang: v$cur", entries, listOf(
+            "Lewati" to { d: Dialog -> sp(a).edit().putInt("updSkip", r.build).apply(); d.dismiss() },
+            "Nanti" to { d: Dialog -> d.dismiss() },
+            "⬇ Update sekarang" to { d: Dialog -> d.dismiss(); download(a, r) },
+        )).show()
     }
 
     private fun download(a: AppCompatActivity, r: Release) {
@@ -250,69 +334,14 @@ object Updater {
 
     fun showHistory(a: AppCompatActivity, done: () -> Unit) {
         sp(a).edit().putInt("newsSeen", currentBuild(a)).apply()
-        val arr = try { JSONArray(a.assets.open("changelog.json").bufferedReader().readText()) } catch (e: Exception) { JSONArray() }
         val cur = versionName(a)
-        val dlg = Dialog(a)
-        val root = a.vbox().apply {
-            setPadding(a.dp(16), a.dp(16), a.dp(16), a.dp(12))
-            background = a.sheetBg(20f)
-        }
-        root.addView(a.label("✨ Apa yang baru", 18f, C.TEXT, bold = true))
-        root.addView(a.label("Versi terpasang: v$cur", 12.5f, C.MUTED).apply { setPadding(0, a.dp(2), 0, a.dp(10)) })
-        val list = a.vbox()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val isCur = o.optString("v") == cur
-            val sb = SpannableStringBuilder("v" + o.optString("v"))
-            sb.setSpan(StyleSpan(Typeface.BOLD), 0, sb.length, 0)
-            sb.setSpan(ForegroundColorSpan(if (isCur) C.CHORD else C.TEXT), 0, sb.length, 0)
-            val d0 = sb.length
-            sb.append("  ").append(o.optString("date"))
-            sb.setSpan(ForegroundColorSpan(C.MUTED), d0, sb.length, 0)
-            sb.setSpan(RelativeSizeSpan(0.82f), d0, sb.length, 0)
-            if (isCur) {
-                val t0 = sb.length
-                sb.append("  TERPASANG")
-                sb.setSpan(ForegroundColorSpan(C.CHORD), t0, sb.length, 0)
-                sb.setSpan(RelativeSizeSpan(0.72f), t0, sb.length, 0)
-                sb.setSpan(StyleSpan(Typeface.BOLD), t0, sb.length, 0)
-            }
-            sb.append('\n')
-            val items = o.optJSONArray("items") ?: JSONArray()
-            for (j in 0 until items.length()) {
-                val it = items.getJSONArray(j)
-                val kind = it.optString(0)
-                sb.append("• ")
-                val k0 = sb.length
-                sb.append(if (kind == "fix") "Fix " else "New ")
-                sb.setSpan(ForegroundColorSpan(if (kind == "fix") C.NUMBER else C.GO), k0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(StyleSpan(Typeface.BOLD), k0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.append(it.optString(1)).append('\n')
-            }
-            list.addView(TextView(a).apply {
-                text = sb
-                setTextColor(0xFFD6D3CC.toInt())
-                textSize = 13.5f
-                setLineSpacing(0f, 1.15f)
-                setPadding(a.dp(12), 0, 0, a.dp(12))
-                background = android.graphics.drawable.LayerDrawable(arrayOf(
-                    android.graphics.drawable.ColorDrawable(if (isCur) C.CHORD else C.LINE)
-                )).apply { setLayerSize(0, a.dp(3), 0); setLayerGravity(0, Gravity.START or Gravity.FILL_VERTICAL) }
-            })
-        }
-        root.addView(ScrollView(a).apply { addView(list) }, lp(MATCH, (a.resources.displayMetrics.heightPixels * 0.6).toInt()))
-        root.addView(a.label("Tutup", 15f, C.BG, bold = true).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, a.dp(12), 0, a.dp(12))
-            background = rounded(C.CHORD, a.dpf(16f))
-            isClickable = true
-            setOnClickListener { dlg.dismiss() }
-        }, lp(MATCH, WRAP).apply { topMargin = a.dp(10) })
-        dlg.setOnDismissListener { done() }
-        dlg.setContentView(root)
-        dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.94).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
-        dlg.show()
+        val all = localEntries(a)
+        // versi terpasang di atas (berpendar), versi-versi sebelumnya di bawah
+        val entries = all.filter { it.v == cur } + all.filter { it.v != cur }
+        val d = timelineDialog(a, "✨ Apa yang baru", "Terpasang: v$cur", entries,
+            listOf("Tutup" to { dl: Dialog -> dl.dismiss() }), maxHeightFrac = 0.62f)
+        d.setOnDismissListener { done() }
+        d.show()
     }
 
     fun showAbout(a: AppCompatActivity) {

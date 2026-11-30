@@ -66,6 +66,23 @@ PY
   [ -n "$b" ] && adb shell input swipe $b $b 1200
 }
 
+# Buka menu samping (garis kuning di tepi kiri, content-desc "Buka menu") lalu pilih halaman
+open_menu() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  adb pull /sdcard/ui.xml ui.xml >/dev/null
+  b=$(python3 - <<'PY'
+import re
+x=open('ui.xml',encoding='utf-8').read()
+m=re.search(r'content-desc="Buka menu"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+if m:
+    a=list(map(int,m.groups())); print((a[0]+a[2])//2, (a[1]+a[3])//2)
+PY
+)
+  [ -n "$b" ] && adb shell input tap $b
+  sleep 1
+}
+go_page() { open_menu; tap_text "$1"; sleep 1; }
+
 # 1. Layar awal + panduan layar utama (pemasangan baru, tema AMOLED bawaan)
 adb shell am start -W -n $PKG/.MainActivity
 shot 01-awal 4
@@ -151,7 +168,9 @@ tap_text "✕"; sleep 1
 tap_text "Simpan"; sleep 1
 tap_text "☆"; sleep 1
 adb shell input keyevent 4; sleep 2
-tap_text "Koleksi"
+open_menu
+shot 09b-menu-samping 1.5
+tap_text "Koleksi"; sleep 1
 shot 09-koleksi 3
 
 # 17+. Daftar ibadah (data contoh)
@@ -168,9 +187,8 @@ adb shell restorecon -R $D || true
 adb shell am start -W -n $PKG/.MainActivity
 # Pengguna lama: tanpa panduan, hanya kartu "Diperbarui"
 shot 26-diperbarui 3
-tap_re "Nanti"; sleep 1
-tap_text "Koleksi"; sleep 1
-tap_text "Daftar ibadah"
+tap_re "OK"; sleep 1
+go_page "Daftar ibadah"
 shot 17-daftar-ibadah 2
 tap_text "Minggu,"
 shot 18-isi-daftar 2
@@ -189,12 +207,23 @@ shot 21-menu-ekspor 1.5
 adb shell input keyevent 4
 
 # 22+. Tombol Do (main di kunci) + menu update
-tap_text "Koleksi"; sleep 1
-tap_text "Semua lagu"; sleep 1
+go_page "Koleksi"
 tap_text "Gloria Contoh"
 shot 22-gloria-migrasi 3
 adb shell input tap 380 2091
 shot 23-main-di-kunci 2
+adb shell input keyevent 4; sleep 1
+# + Daftar
+tap_text "+ Daftar"
+shot 40-plus-daftar 1.5
+adb shell input keyevent 4; sleep 1
+# Layar penuh + Chord saja
+tap_text "⛶"
+shot 37-layar-penuh 2
+adb shell input tap 540 1000
+shot 38-bar-kecil 0.8
+tap_text "Chord saja"
+shot 39-chord-saja 1.5
 adb shell input keyevent 4; sleep 1
 adb shell input keyevent 4; sleep 1
 tap_text "⋮"
@@ -242,8 +271,7 @@ PY
 }
 adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
 tap_text "Lewati panduan"; sleep 1
-tap_text "Koleksi"; sleep 1
-tap_text "Semua lagu"; sleep 1
+go_page "Koleksi"
 tap_text "Lagu Contoh"; sleep 3
 tap_text "Lewati panduan"; sleep 1
 # Buka video (di emulator YouTube menolak diputar: tutup pesan kesalahannya)

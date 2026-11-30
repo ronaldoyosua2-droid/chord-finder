@@ -84,54 +84,17 @@ object Guide {
         if (p.getInt("lastVer", 0) >= cur) { then(); return }
         p.edit().putInt("lastVer", cur).apply()
         val ver = Updater.versionName(a)
-        val arr = try { JSONArray(a.assets.open("changelog.json").bufferedReader().readText()) } catch (e: Exception) { JSONArray() }
-        val all = (0 until arr.length()).map { arr.getJSONObject(it) }
-        val entry = all.firstOrNull { it.optString("v") == ver } ?: all.firstOrNull()
-        if (entry == null) { then(); return }
-        val sb = SpannableStringBuilder()
-        val items = entry.optJSONArray("items") ?: JSONArray()
-        for (j in 0 until items.length()) {
-            val it = items.getJSONArray(j)
-            val fix = it.optString(0) == "fix"
-            if (sb.isNotEmpty()) sb.append('\n')
-            sb.append("• ")
-            val k0 = sb.length
-            sb.append(if (fix) "Fix " else "New ")
-            sb.setSpan(ForegroundColorSpan(if (fix) C.NUMBER else C.GO), k0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(StyleSpan(Typeface.BOLD), k0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.append(it.optString(1))
-        }
-        val dlg = android.app.Dialog(a)
-        val root = a.vbox().apply {
-            setPadding(a.dp(18), a.dp(18), a.dp(18), a.dp(14))
-            background = a.sheetBg(20f)
-        }
-        root.addView(a.label("✨ Diperbarui ke v$ver", 18f, C.TEXT, bold = true))
-        root.addView(a.label(entry.optString("date"), 12.5f, C.MUTED).apply { setPadding(0, a.dp(2), 0, a.dp(10)) })
-        root.addView(android.widget.ScrollView(a).apply {
-            addView(a.label("", 14f, C.TEXT).apply { text = sb; setLineSpacing(0f, 1.2f) })
-        }, lp(MATCH, WRAP).apply { weight = 0f })
-        val btns = a.hbox(Gravity.END).apply { setPadding(0, a.dp(14), 0, 0) }
-        btns.addView(a.label("Nanti", 15f, C.MUTED, bold = true).apply {
-            setPadding(a.dp(14), a.dp(10), a.dp(14), a.dp(10))
-            setOnClickListener { dlg.dismiss() }
-        })
-        btns.addView(a.label("Lihat semua", 15f, C.BG, bold = true).apply {
-            setPadding(a.dp(16), a.dp(10), a.dp(16), a.dp(10))
-            background = rounded(C.CHORD, a.dpf(16f))
-            setOnClickListener {
-                dlg.setOnDismissListener(null)
-                dlg.dismiss()
-                Updater.showHistory(a) { then() }
-            }
-        }, lp(WRAP, WRAP).apply { leftMargin = a.dp(8) })
-        root.addView(btns)
-        dlg.setOnDismissListener { then() }
-        dlg.setContentView(root)
-        dlg.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dlg.window?.setLayout((a.resources.displayMetrics.widthPixels * 0.92).toInt().coerceAtMost(a.dp(480)),
-            ViewGroup.LayoutParams.WRAP_CONTENT)
-        dlg.show()
+        val all = Updater.localEntries(a)
+        val i = all.indexOfFirst { it.v == ver }.let { if (it < 0) 0 else it }
+        val entries = all.drop(i).take(2) // versi ini (berpendar) + versi sebelumnya (redup)
+        if (entries.isEmpty()) { then(); return }
+        var toHistory = false
+        val d = Updater.timelineDialog(a, "✨ Diperbarui ke v$ver", "Terima kasih sudah update", entries, listOf(
+            "Lihat semua" to { dl: android.app.Dialog -> toHistory = true; dl.dismiss() },
+            "OK" to { dl: android.app.Dialog -> dl.dismiss() },
+        ))
+        d.setOnDismissListener { if (toHistory) Updater.showHistory(a) { then() } else then() }
+        d.show()
     }
 
     /** Mulai panduan [tour] kalau ada langkah yang belum pernah dilihat (atau sedang diulang). */

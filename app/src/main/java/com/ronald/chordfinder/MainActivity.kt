@@ -35,8 +35,8 @@ import java.net.URLEncoder
 class MainActivity : AppCompatActivity() {
 
     private lateinit var search: EditText
-    private lateinit var tabOnline: TextView
-    private lateinit var tabLibrary: TextView
+    private lateinit var pageTitle: TextView
+    private lateinit var menu: SideMenu
     private lateinit var onlinePane: LinearLayout
     private lateinit var libraryPane: LinearLayout
     private lateinit var libraryList: LinearLayout
@@ -71,10 +71,17 @@ class MainActivity : AppCompatActivity() {
         Theme.apply(this)
         super.onCreate(savedInstanceState)
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(buildUi().apply { fitSystemBars() })
+        menu = SideMenu(this, buildUi(),
+            pages = listOf("🔍 Cari Online", "📚 Koleksi", "★ Favorit", "📅 Daftar ibadah"),
+            actions = listOf("＋ Tempel chord" to { pasteDialog() },
+                "🧭 Panduan" to { Guide.replay(this, guideSteps()) }),
+            onPage = { showPage(it) },
+            info = { menuInfo(it) })
+        setContentView(menu.apply { fitSystemBars() })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    menu.isOpen -> menu.close()
                     onlineMode && web.canGoBack() -> web.goBack()
                     else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
                 }
@@ -84,7 +91,8 @@ class MainActivity : AppCompatActivity() {
         Guide.init(this)
         SongStore.migrateKeyButton(this)
         Updater.autoCheck(this)
-        showTab(online = SongStore.all(this).isEmpty())
+        // Buka Koleksi kalau sudah ada lagu tersimpan
+        showPage(if (SongStore.all(this).isEmpty()) 0 else 1)
         handleShare(intent)
         window.decorView.post {
             Guide.showUpdatedCardIfNeeded(this) { Guide.maybeStart(this, Guide.MAIN, guideSteps()) }
@@ -99,9 +107,9 @@ class MainActivity : AppCompatActivity() {
         GuideStep("🌐 Pilih situs", {
             "Hasil diutamakan dari JRChord dan PsalmNote. Ketuk untuk memilih satu situs saja, atau Semua situs."
         }, { Guide.rectOf(sourceChips.firstOrNull()?.parent?.parent as? View) }),
-        GuideStep("📚 Koleksi", {
-            "Lagu yang kamu simpan ada di sini dan bisa dibuka tanpa internet. Di sini juga ada 📅 Daftar ibadah per Minggu dan ★ Favorit."
-        }, { Guide.rectOf(tabLibrary) }),
+        GuideStep("☰ Menu samping", {
+            "Ketuk garis kuning di tepi kiri (atau geser dari tepi kiri) untuk membuka menu: 📚 Koleksi (bisa dibuka tanpa internet), ★ Favorit, dan 📅 Daftar ibadah per Minggu."
+        }, { Guide.rectOf(menu.handleView()) }),
         GuideStep("⋮ Menu", {
             "Ekspor/impor koleksi, cek update, ✨ Apa yang baru, 🎨 Tema, dan 🧭 Panduan untuk mengulang panduan ini."
         }, { Guide.rectOf(menuBtn) }),
@@ -127,7 +135,8 @@ class MainActivity : AppCompatActivity() {
 
         // Judul
         val header = hbox().apply { setPadding(dp(16), dp(14), dp(16), dp(4)) }
-        header.addView(label("Chord Finder", 22f, C.TEXT, bold = true), lp(0, WRAP, 1f))
+        pageTitle = label("🔍 Cari Online", 22f, C.TEXT, bold = true)
+        header.addView(pageTitle, lp(0, WRAP, 1f))
         menuBtn = label("⋮", 22f, C.TEXT).apply {
             setPadding(dp(14), dp(2), dp(4), dp(2))
             setOnClickListener { v -> mainMenu(v) }
@@ -163,14 +172,6 @@ class MainActivity : AppCompatActivity() {
         searchRow.addView(search, lp(0, WRAP, 1f))
         searchRow.addView(pill("Cari") { submit() }.apply { setPill(true) }, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
         root.addView(searchRow)
-
-        // Tab
-        val tabs = hbox().apply { setPadding(dp(16), dp(2), dp(16), dp(8)) }
-        tabOnline = pill("Cari Online") { showTab(true) }
-        tabLibrary = pill("Koleksi") { showTab(false) }
-        tabs.addView(tabOnline)
-        tabs.addView(tabLibrary, lp(WRAP, WRAP).apply { leftMargin = dp(8) })
-        root.addView(tabs)
 
         val content = FrameLayout(this)
         root.addView(content, lp(MATCH, 0, 1f))
@@ -249,8 +250,7 @@ class MainActivity : AppCompatActivity() {
                 setPadding(dp(11), dp(7), dp(11), dp(7))
             }
         }
-        libTabs.forEachIndexed { i, v -> libTools.addView(v, lp(WRAP, WRAP).apply { if (i > 0) leftMargin = dp(6) }) }
-        libraryPane.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(libTools) })
+        // (pilihan Semua lagu / Daftar ibadah / Favorit sekarang ada di menu samping)
 
         val scroll = ScrollView(this)
         val scrollInner = vbox().apply { setPadding(dp(12), 0, dp(12), dp(24)) }
@@ -281,10 +281,24 @@ class MainActivity : AppCompatActivity() {
         return root
     }
 
+    /** Halaman dari menu samping: 0 Cari Online, 1 Koleksi, 2 Favorit, 3 Daftar ibadah. */
+    private fun showPage(p: Int) {
+        menu.markCurrent(p)
+        pageTitle.text = listOf("🔍 Cari Online", "📚 Koleksi", "★ Favorit", "📅 Daftar ibadah")[p]
+        if (p > 0) libTab = when (p) { 2 -> 2; 3 -> 1; else -> 0 }
+        showTab(p == 0)
+    }
+
+    private fun menuInfo(p: Int): String = when (p) {
+        1 -> "${SongStore.all(this).size} lagu"
+        2 -> SongStore.all(this).count { it.starred }.let { if (it > 0) "$it" else "" }
+        3 -> SetlistStore.all(this).filter { Dates.daysFromToday(it.date) >= 0 }.minByOrNull { it.date }
+            ?.let { Dates.daysFromToday(it.date).let { d -> when { d == 0 -> "Hari ini"; d == 1 -> "Besok"; d <= 6 -> "Minggu ini"; else -> Dates.pretty(it.date).substringAfter(", ") } } } ?: ""
+        else -> ""
+    }
+
     private fun showTab(online: Boolean) {
         onlineMode = online
-        tabOnline.setPill(online)
-        tabLibrary.setPill(!online)
         onlinePane.visibility = if (online) View.VISIBLE else View.GONE
         libraryPane.visibility = if (online) View.GONE else View.VISIBLE
         libFab.visibility = libraryPane.visibility
@@ -311,7 +325,7 @@ class MainActivity : AppCompatActivity() {
         Guide.event(this, "search")
         if (!onlineMode) {
             // Di Koleksi: kalau tidak ada yang cocok, tawarkan cari online
-            if (filteredSongs().isEmpty()) { showTab(true); runOnline(q) }
+            if (filteredSongs().isEmpty()) { showPage(0); runOnline(q) }
             return
         }
         runOnline(q)
@@ -411,7 +425,7 @@ class MainActivity : AppCompatActivity() {
         val list = filteredSongs()
         libraryEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         libraryEmpty.text = when {
-            all.isEmpty() -> "Koleksi masih kosong.\n\nCari lagu di tab Cari Online, buka chord-nya, lalu tekan Simpan. " +
+            all.isEmpty() -> "Koleksi masih kosong.\n\nCari lagu di 🔍 Cari Online (menu kiri), buka chord-nya, lalu tekan Simpan. " +
                 "Setelah itu lagu bisa dicari di sini kapan saja, tanpa internet."
             libTab == 2 && search.text.isBlank() -> "Belum ada lagu favorit.\nTekan ☆ pada lagu untuk menandainya."
             else -> "Tidak ada yang cocok di koleksi.\nTekan Cari untuk mencarinya online."
@@ -643,7 +657,7 @@ class MainActivity : AppCompatActivity() {
         if (text.isEmpty()) return
         val url = Regex("https?://\\S+").find(text)?.value
         if (url != null && text.length < url.length + 120) {
-            showTab(true)
+            showPage(0)
             hint.visibility = View.GONE
             web.loadUrl(url)
         } else {
