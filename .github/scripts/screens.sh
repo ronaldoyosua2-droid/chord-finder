@@ -81,8 +81,26 @@ PY
   [ -n "$b" ] && adb shell input tap $b
   sleep 1
 }
-# Item menu dicocokkan persis (kotak cari juga berisi kata "koleksi")
-go_page() { open_menu; tap_re ".{1,3}$1"; sleep 1; }
+# Item menu: cocok persis, ambil yang TERAKHIR (judul halaman juga bisa bertuliskan "📚 Koleksi")
+go_page() {
+  open_menu
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  adb pull /sdcard/ui.xml ui.xml >/dev/null
+  b=$(python3 - "$1" <<'PY'
+import re,sys,html
+t=sys.argv[1]; x=open('ui.xml',encoding='utf-8').read(); last=None
+for m in re.finditer(r'<node [^>]*>', x):
+    n=m.group(0)
+    tm=re.search(r'text="([^"]*)"', n)
+    if tm and re.fullmatch(r'.{1,3}'+re.escape(t), html.unescape(tm.group(1)).strip()):
+        a=list(map(int,re.findall(r'\d+', re.search(r'bounds="([^"]*)"',n).group(1))))
+        last=((a[0]+a[2])//2, (a[1]+a[3])//2)
+if last: print(*last)
+PY
+)
+  [ -n "$b" ] && adb shell input tap $b
+  sleep 1
+}
 
 # 1. Layar awal + panduan layar utama (pemasangan baru, tema AMOLED bawaan)
 adb shell am start -W -n $PKG/.MainActivity
@@ -171,7 +189,8 @@ tap_text "☆"; sleep 1
 adb shell input keyevent 4; sleep 2
 open_menu
 shot 09b-menu-samping 1.5
-tap_re ".{1,3}Koleksi"; sleep 1
+adb shell input keyevent 4; sleep 1
+go_page "Koleksi"
 shot 09-koleksi 3
 
 # 17+. Daftar ibadah (data contoh)
