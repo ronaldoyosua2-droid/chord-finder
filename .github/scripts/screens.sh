@@ -81,7 +81,8 @@ PY
   [ -n "$b" ] && adb shell input tap $b
   sleep 1
 }
-go_page() { open_menu; tap_text "$1"; sleep 1; }
+# Item menu dicocokkan persis (kotak cari juga berisi kata "koleksi")
+go_page() { open_menu; tap_re ".{1,3}$1"; sleep 1; }
 
 # 1. Layar awal + panduan layar utama (pemasangan baru, tema AMOLED bawaan)
 adb shell am start -W -n $PKG/.MainActivity
@@ -170,7 +171,7 @@ tap_text "☆"; sleep 1
 adb shell input keyevent 4; sleep 2
 open_menu
 shot 09b-menu-samping 1.5
-tap_text "Koleksi"; sleep 1
+tap_re ".{1,3}Koleksi"; sleep 1
 shot 09-koleksi 3
 
 # 17+. Daftar ibadah (data contoh)
