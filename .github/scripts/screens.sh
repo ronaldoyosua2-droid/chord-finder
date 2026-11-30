@@ -238,8 +238,10 @@ tap_text "+ Daftar"
 shot 40-plus-daftar 1.5
 adb shell input keyevent 4; sleep 1
 # Layar penuh + Chord saja
-tap_text "⛶"
-shot 37-layar-penuh 2
+tap_text "⛶"; sleep 2
+# Android menampilkan pesan "Viewing full screen" sekali; tutup dulu
+tap_re "Got it|Mengerti|OK"; sleep 1
+shot 37-layar-penuh 1
 adb shell input tap 540 1000
 shot 38-bar-kecil 0.8
 tap_text "Chord saja"
