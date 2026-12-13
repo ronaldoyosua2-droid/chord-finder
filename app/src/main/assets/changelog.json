@@ -3,6 +3,9 @@
     ["new", "Faster update downloads over 4 connections, with speed and time left"],
     ["new", "Interrupted downloads continue from where they stopped (▶ Lanjutkan)"],
     ["new", "Checks for updates every time the app is opened, quietly in the background"],
+    ["new", "Metronome follows the video from 0:00: the AI beat grid is extended back to the start, also for songs synced earlier"],
+    ["new", "Tap the metronome button to turn it on/off while the video plays; it comes back in on the video's beat"],
+    ["fix", "◂ / ▸ 20 ms works near the start, shows the total shift and confirms it's saved"],
     ["new", "App log records the average download speed"]
   ]},
   {"v": "1.0.15", "date": "30 Nov 2026", "items": [

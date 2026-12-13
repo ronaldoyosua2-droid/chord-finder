@@ -48,6 +48,10 @@ interface MetroHost {
     fun applyAutoSync(bpm: Double, offsetSec: Double)
     /** ×2 / ÷2: ikut ubah tempo sinkron video (posisi ketukan 1 tetap). */
     fun scaleSync(factor: Double)
+    /** Lagu punya sinkron, "Ikut video" ON, dan video sedang diputar. */
+    fun canFollowVideo(): Boolean
+    /** Nyalakan metronom tepat di posisi video sekarang. */
+    fun followVideoNow()
 }
 
 /** Semua tampilan metronom: tombol, bar ketukan, hitungan besar, panel atur, editor urutan. */
@@ -74,17 +78,52 @@ class MetroUi(private val a: AppCompatActivity, private val host: MetroHost) : M
     fun syncPosition(): Double = syncStartAt + (SystemClock.elapsedRealtime() - syncWall) / 1000.0
 
     /** Mulai mengikuti video. [videoTime] = posisi video sekarang (detik). */
+    /**
+     * Ketuk tombol metronom: matikan kalau jalan. Kalau mati dan "Ikut video" aktif saat video diputar,
+     * langsung nyala tepat di ketukan video. Selain itu buka pengaturan (tekan lama selalu membuka pengaturan).
+     */
+    fun toggleFromButton() {
+        when {
+            engine.isRunning -> stop()
+            host.canFollowVideo() -> { userStopped = false; host.followVideoNow() }
+            else -> openSheet()
+        }
+    }
+
+    /**
+     * Titik awal sinkron yang dipakai: garis ketukan diteruskan mundur sampai awal video
+     * (kelipatan satu birama), supaya metronom jalan dari detik 0. Kalau memakai urutan lagu,
+     * titik aslinya dipakai supaya nomor bar tetap cocok dengan urutan.
+     */
+    fun effectiveOffset(): Double {
+        val s = host.song
+        val c = buildConfig()
+        val bar = c.beats * 60.0 / s.syncBpm
+        if (c.useSequence || bar <= 0) return s.syncOffset
+        val o = s.syncOffset % bar
+        return if (o < 0) o + bar else o
+    }
+
+    /** Panjang satu birama (detik) pada tempo sinkron. */
+    fun syncBarSec(): Double = buildConfig().beats * 60.0 / host.song.syncBpm
+
+    /** "🔗 video" + total geseran kalau ada, mis. "🔗 video · +40 ms". */
+    fun syncLabel(): String {
+        val n = host.song.syncNudgeMs
+        return "🔗 video" + if (n != 0) " · ${if (n > 0) "+" else ""}$n ms" else ""
+    }
+
     fun startSynced(videoTime: Double) {
         val s = host.song
         config = buildConfig().copy(
             bpm = Math.round(s.syncBpm).toInt(), bpmExact = s.syncBpm, countIn = false,
         )
-        syncStartAt = videoTime - s.syncOffset
+        syncStartAt = videoTime - effectiveOffset()
         syncWall = SystemClock.elapsedRealtime()
         syncRunning = true
         rebuildDots()
         barBpm.text = "♩ ${config.bpm}"
-        barSection.text = "🔗 video"
+        barSection.text = syncLabel()
         beatBar.visibility = View.VISIBLE
         overlay.visibility = View.GONE
         engine.start(config, Prefs.sound(a), Prefs.voice(a), this, startAt = if (syncStartAt == 0.0) 1e-6 else syncStartAt)
@@ -108,7 +147,7 @@ class MetroUi(private val a: AppCompatActivity, private val host: MetroHost) : M
     // ------------------------------------------------------------ view
 
     fun buildButton(): TextView {
-        button = a.pill("") { if (engine.isRunning) stop() else openSheet() }.apply {
+        button = a.pill("") { toggleFromButton() }.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
             setPadding(a.dp(12), a.dp(8), a.dp(12), a.dp(8))
             setOnLongClickListener { openSheet(); true }
@@ -266,7 +305,7 @@ class MetroUi(private val a: AppCompatActivity, private val host: MetroHost) : M
                 if (tlSec != null) barSection.text = (if (syncRunning) "🔗 " else "") +
                     "${tlSec.first.name} · bar ${tlSec.second}/${tlSec.first.bars}"
             } else if (syncRunning) {
-                barSection.text = "🔗 video · bar ${bar + 1}"
+                barSection.text = "${syncLabel()} · bar ${bar + 1}"
             }
         }
     }
@@ -680,6 +719,7 @@ class MetroUi(private val a: AppCompatActivity, private val host: MetroHost) : M
                         val bars = Math.round(ai.times.size.toDouble() / config.beats).toInt()
                         AppLog.ai("Sinkron otomatis: ketukan 1 di ${"%.2f".format(offset)} dtk video · ${"%.1f".format(ai.exact)} BPM · $bars bar")
                         host.applyAutoSync(ai.exact, offset)
+                        AppLog.ai("Sinkron otomatis: diteruskan dari ${"%.2f".format(effectiveOffset())} dtk (metronom ikut dari awal video)")
                         val m = (offset / 60).toInt()
                         val sec = offset - m * 60
                         box.addView(a.vbox().apply {

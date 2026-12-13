@@ -45,6 +45,8 @@ data class Song(
     var useSeq: Boolean = false,
     // Sinkron metronom ke video: detik di video tempat bar 1 ketukan 1 dimulai (-1 = belum)
     var syncOffset: Double = -1.0,
+    /** Total geseran ◂/▸ 20 ms sejak sinkron dibuat (milidetik, untuk ditampilkan). */
+    var syncNudgeMs: Int = 0,
     var syncBpm: Double = 0.0,
     var syncVideo: String = "",
     var syncOn: Boolean = true,
@@ -77,7 +79,7 @@ data class Song(
             seq.forEach { put(JSONObject().put("n", it.name).put("b", it.bars).put("c", it.cue).put("l", it.line)) }
         })
         put("useSeq", useSeq)
-        put("syncOffset", syncOffset); put("syncBpm", syncBpm); put("syncVideo", syncVideo); put("syncOn", syncOn)
+        put("syncOffset", syncOffset); put("syncBpm", syncBpm); put("syncVideo", syncVideo); put("syncOn", syncOn); put("syncNudgeMs", syncNudgeMs)
     }
 
     /** Sinkron hanya berlaku untuk video yang ditandai. */
@@ -143,6 +145,7 @@ data class Song(
             syncBpm = o.optDouble("syncBpm", 0.0),
             syncVideo = o.optString("syncVideo"),
             syncOn = o.optBoolean("syncOn", true),
+            syncNudgeMs = o.optInt("syncNudgeMs", 0),
         )
     }
 }

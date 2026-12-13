@@ -1,4 +1,7 @@
 - ⚡ **Faster update downloads:** the update is downloaded over 4 connections at once, with the speed (MB/s) and time left shown.
 - ⏸ **Resume:** if the connection drops, it retries automatically and then offers ▶ Lanjutkan from where it stopped, even after closing the app.
 - 🔄 **Checks for updates every time the app is opened**, quietly in the background; the card only appears when there's a new version.
+- 🎯 **Metronome follows the video from 0:00:** the beat grid found by the AI is extended back to the start of the video, also for songs synced earlier.
+- ⏯ **Tap to turn the metronome on/off while the video plays:** it comes back in exactly on the video's beat. Long-press opens the settings.
+- ↔️ **◂ / ▸ 20 ms** works near the start too, shows the total shift ("🔗 video · +40 ms") and confirms it's saved.
 - 🧾 The app log records each download's average speed.

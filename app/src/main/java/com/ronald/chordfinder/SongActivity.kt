@@ -189,6 +189,11 @@ class SongActivity : AppCompatActivity() {
             override fun videoTimeAt(wallMs: Long): Double? = this@SongActivity.videoTimeAt(wallMs)
             override fun applyAutoSync(bpm: Double, offsetSec: Double) = this@SongActivity.applyAutoSync(bpm, offsetSec)
             override fun scaleSync(factor: Double) = this@SongActivity.scaleSync(factor)
+            override fun canFollowVideo() = song.hasSync && song.syncOn && this@SongActivity.vState == 1
+            override fun followVideoNow() {
+                AppLog.i("Metronom ikut video dinyalakan lagi di ${"%.2f".format(videoNow())} dtk")
+                metro.startSynced(videoNow())
+            }
             override fun requestCapture(done: (Int, Intent?) -> Unit) = this@SongActivity.requestCapture(done)
         })
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -968,6 +973,7 @@ class SongActivity : AppCompatActivity() {
         if (song.ytId.isEmpty()) return
         song.syncBpm = bpm
         song.syncOffset = offsetSec.coerceAtLeast(0.0)
+        song.syncNudgeMs = 0
         song.syncVideo = song.ytId
         song.syncOn = true
         song.bpm = Math.round(bpm).toInt()
@@ -1010,7 +1016,7 @@ class SongActivity : AppCompatActivity() {
             driftSum = 0.0; driftN = 0; driftSince = android.os.SystemClock.elapsedRealtime()
             return
         }
-        val drift = (videoNow() - song.syncOffset) - metro.syncPosition()
+        val drift = (videoNow() - metro.effectiveOffset()) - metro.syncPosition()
         driftSum += drift; driftN++
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - driftSince >= 30_000 && driftN > 0) {
@@ -1052,10 +1058,16 @@ class SongActivity : AppCompatActivity() {
 
     private fun nudge(d: Double) {
         if (!song.hasSync) return
-        song.syncOffset = (song.syncOffset + d).coerceAtLeast(0.0)
+        var o = song.syncOffset + d
+        // Dekat detik 0: pindah satu birama (ketukan 1 tetap di tempatnya) supaya tidak "mentok"
+        if (o < 0) o += metro.syncBarSec()
+        song.syncOffset = o.coerceAtLeast(0.0)
+        song.syncNudgeMs += Math.round(d * 1000).toInt()
         persistIfSaved()
-        if (metro.syncRunning) metro.startSynced(videoNow())
-        Toast.makeText(this, if (d < 0) "Metronom dimajukan 20 ms" else "Metronom dimundurkan 20 ms", Toast.LENGTH_SHORT).show()
+        if (metro.syncRunning) metro.startSynced(videoNow()) else metro.refreshButton()
+        val n = song.syncNudgeMs
+        val txt = "Digeser ${if (n > 0) "+" else ""}$n ms · " + if (saved) "tersimpan" else "simpan lagu supaya tidak hilang"
+        Toast.makeText(this, txt, Toast.LENGTH_SHORT).show()
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -1139,6 +1151,7 @@ class SongActivity : AppCompatActivity() {
         if (!save || r == null) return
         song.syncBpm = r.bpm
         song.syncOffset = r.offset.coerceAtLeast(0.0)
+        song.syncNudgeMs = 0
         song.syncVideo = song.ytId
         song.syncOn = true
         song.bpm = Math.round(r.bpm).toInt()
@@ -1537,7 +1550,7 @@ class SongActivity : AppCompatActivity() {
         add(pill("A−") { font(-1f); showMini() })
         add(pill("A+") { font(1f); showMini() })
         add(pill("⇣") { setScrolling(!scrolling); showMini() })
-        add(pill("♩") { if (metro.isRunning) metro.stop(byUser = true) else metro.start(); showMini() })
+        add(pill("♩") { if (!metro.isRunning && !(song.hasSync && song.syncOn && vState == 1)) metro.start() else metro.toggleFromButton(); showMini() })
         miniBar.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
         return miniBar
     }
