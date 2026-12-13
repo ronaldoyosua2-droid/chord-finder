@@ -1,0 +1,309 @@
+--------- beginning of main
+12-13 02:32:31.265  4457  4457 W app_process: Unexpected CPU variant for x86: x86_64.
+12-13 02:32:31.265  4457  4457 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-13 02:32:31.266  4457  4457 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-13 02:32:31.267  4457  4457 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-13 02:32:31.276  4457  4457 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-13 02:32:31.276  4457  4457 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-13 02:32:31.277  4457  4457 D UiAutomationConnection: Created on user UserHandle{0}
+12-13 02:32:31.277  4457  4457 I UiAutomation: Initialized for user 0 on display 0
+12-13 02:32:31.277  4457  4457 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+12-13 02:32:31.278   543  1591 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-13 02:32:31.278   543  1591 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-13 02:32:31.279   543  1591 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.281   543   543 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-13 02:32:31.282  4457  4469 V UiAutomation: Init UiAutomation@70238a6[id=63, displayId=0, flags=0]
+12-13 02:32:31.291   543  1591 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:31.291   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.291  4457  4457 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-13 02:32:32.292   543  2175 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:32.292   543  2175 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:32.292   543   543 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-13 02:32:32.293  4457  4457 D AndroidRuntime: Shutting down VM
+12-13 02:32:32.994   543   578 D OomAdjuster: Not killing cached processes
+12-13 02:32:32.995   543   578 D ActivityManager: sync unfroze 1010 com.android.settings for 10
+12-13 02:32:32.995   543   578 D ActivityManager: sync unfroze 1925 com.android.localtransport for 10
+12-13 02:32:32.995   543   578 D ActivityManager: sync unfroze 1900 com.android.dynsystem:dynsystem for 10
+12-13 02:32:32.995   543   578 D ActivityManager: sync unfroze 1882 com.android.dynsystem for 10
+12-13 02:32:32.995   543   578 D ActivityManager: sync unfroze 1537 com.android.keychain for 10
+12-13 02:32:33.138   415   445 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-13 02:32:33.139   543  2233 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-13 02:32:33.149   543  2233 D CoreBackPreview: Window{6934a70 u0 PopupWindow:bf8b81f}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dee937a, mPriority=0, mIsAnimationCallback=false}
+12-13 02:32:33.214   415   522 D AudioFlinger: mixer(0x738b383c18e0) throttle end: throttle time(33)
+12-13 02:32:33.298   415   522 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-13 02:32:34.181  4483  4483 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-13 02:32:34.183  4483  4483 I AndroidRuntime: Using default boot image
+12-13 02:32:34.183  4483  4483 I AndroidRuntime: Leaving lock profiling enabled
+12-13 02:32:34.184  4483  4483 I app_process: Core platform API reporting enabled, enforcing=false
+12-13 02:32:34.185  4483  4483 I app_process: Using CollectorTypeCMC GC.
+12-13 02:32:34.217  4483  4483 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-13 02:32:34.222  4483  4483 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:34.222  4483  4483 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-13 02:32:34.222  4483  4483 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-13 02:32:34.222  4483  4483 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:34.223  4483  4483 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:34.224  4483  4483 W app_process: Unexpected CPU variant for x86: x86_64.
+12-13 02:32:34.224  4483  4483 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-13 02:32:34.224  4483  4483 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-13 02:32:34.225  4483  4483 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-13 02:32:34.233  4483  4483 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-13 02:32:34.233  4483  4483 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-13 02:32:34.234  4483  4483 D UiAutomationConnection: Created on user UserHandle{0}
+12-13 02:32:34.234  4483  4483 I UiAutomation: Initialized for user 0 on display 0
+12-13 02:32:34.234  4483  4483 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-13 02:32:34.235   543   766 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-13 02:32:34.235   543   766 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-13 02:32:34.236   543   766 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.237  4483  4495 V UiAutomation: Init UiAutomation@3e73dc1[id=64, displayId=0, flags=0]
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.237   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.238   543   766 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:34.238   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.238   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.238   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.239   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.239   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.239   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.239   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.240   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.240   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:34.240   543   543 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-13 02:32:34.818  3248  3264 D EGL_emulation: app_time_stats: avg=532.84ms min=15.86ms max=1561.87ms count=3
+12-13 02:32:35.243  4483  4483 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-13 02:32:35.243   543  2245 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:35.244   543  2245 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.244  4483  4483 D AndroidRuntime: Shutting down VM
+12-13 02:32:35.245   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.245   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.245   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:35.245   543   543 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-13 02:32:36.168  3248  3264 D EGL_emulation: app_time_stats: avg=79.32ms min=6.72ms max=1013.30ms count=16
+12-13 02:32:36.171   543   766 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-13 02:32:36.172   543   766 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10148, packageName = null, attributionTag = null, token = android.os.Binder@df83bb4, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-13 02:32:36.172   543   766 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-13 02:32:36.172   543   766 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-13 02:32:36.175   415   445 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-13 02:32:36.175   543  2245 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-13 02:32:36.177   543   766 I ActivityTaskManager: START u0 {cmp=com.ronald.chordfinder/.LogActivity} with LAUNCH_MULTIPLE from uid 10148 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-13 02:32:36.178   860   897 V WindowManagerShell: Transition requested (#34): android.os.BinderProxy@e17c997 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ronald.chordfinder/.MainActivity } baseActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.MainActivity} topActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.LogActivity} origActivity=null realActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.MainActivity} numActivities=2 lastActiveTime=443913 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@1570784} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a709b6d com.ronald.chordfinder.LogActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-13 02:32:36.181   419   419 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-13 02:32:36.197  3248  3248 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@c3819ca
+12-13 02:32:36.197   543   766 D CoreBackPreview: Window{6934a70 u0 PopupWindow:bf8b81f}: Setting back callback null
+12-13 02:32:36.298   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.298   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.349   543  1110 W InputManager-JNI: Input channel object '6934a70 PopupWindow:bf8b81f (client)' was disposed without first being removed with the input manager!
+12-13 02:32:36.370   543  1110 D CoreBackPreview: Window{e26b3f6 u0 com.ronald.chordfinder/com.ronald.chordfinder.LogActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7a9e264, mPriority=0, mIsAnimationCallback=false}
+12-13 02:32:36.406   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.406   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.422   415   522 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-13 02:32:36.427   543   566 I ActivityTaskManager: Displayed com.ronald.chordfinder/.LogActivity for user 0: +250ms
+12-13 02:32:36.427   860   869 V WindowManagerShell: onTransitionReady(transaction=2332167244783)
+12-13 02:32:36.427   860   897 V WindowManagerShell: onTransitionReady (#34) android.os.BinderProxy@e17c997: {id=34 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{14bdf1e u0 com.ronald.chordfinder/.LogActivity)/@0x49b93a2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.ronald.chordfinder/.LogActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{8709cba u0 com.ronald.chordfinder/.MainActivity)/@0xe856833 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=com.ronald.chordfinder/.MainActivity}]}
+12-13 02:32:36.427   860   897 V WindowManagerShell: Playing animation for (#34) android.os.BinderProxy@e17c997@0
+12-13 02:32:36.427   860   897 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@a47d40c
+12-13 02:32:36.427   860   897 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@792155
+12-13 02:32:36.427   860   897 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@879476a
+12-13 02:32:36.428   860   897 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@561e45b
+12-13 02:32:36.428   860   897 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@7a424f8
+12-13 02:32:36.428   860   897 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-13 02:32:36.428   860   897 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@3f77dd1
+12-13 02:32:36.428   860   897 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@95c7036
+12-13 02:32:36.428   860   897 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=34 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{14bdf1e u0 com.ronald.chordfinder/.LogActivity)/@0x49b93a2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.ronald.chordfinder/.LogActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{8709cba u0 com.ronald.chordfinder/.MainActivity)/@0xe856833 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=com.ronald.chordfinder/.MainActivity}]}
+12-13 02:32:36.428   860   897 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@622111f, appThread = android.app.IApplicationThread$Stub$Proxy@ab2ec6c, debugName = QuickstepLaunchHome }}
+12-13 02:32:36.428   860   897 V WindowManagerShell:  Delegate animation for (#34) to null
+12-13 02:32:36.428   860   897 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@225260d
+12-13 02:32:36.428   860   897 V WindowManagerShell: start default transition animation, info = {id=34 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{14bdf1e u0 com.ronald.chordfinder/.LogActivity)/@0x49b93a2 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.ronald.chordfinder/.LogActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{8709cba u0 com.ronald.chordfinder/.MainActivity)/@0xe856833 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=com.ronald.chordfinder/.MainActivity}]}
+12-13 02:32:36.428   860   897 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@1d5c31c animAttr=0x5 type=OPEN isEntrance=false
+12-13 02:32:36.457   543   566 V WindowManager: Sent Transition (#34) createdAt=12-13 02:32:36.172 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ronald.chordfinder/.MainActivity } baseActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.MainActivity} topActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.LogActivity} origActivity=null realActivity=ComponentInfo{com.ronald.chordfinder/com.ronald.chordfinder.MainActivity} numActivities=2 lastActiveTime=443913 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{daba45e Task{98f976b #11 type=standard A=10148:com.ronald.chordfinder}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{28d19fc com.ronald.chordfinder.LogActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 34 }
+12-13 02:32:36.457   543   566 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-13 02:32:36.457   543   566 V WindowManager:     info={id=34 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+12-13 02:32:36.457   543   566 V WindowManager:         {null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{14bdf1e u0 com.ronald.chordfinder/.LogActivity)/@0xc3c4bce sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ff303030 component=com.ronald.chordfinder/.LogActivity},
+12-13 02:32:36.457   543   566 V WindowManager:         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{8709cba u0 com.ronald.chordfinder/.MainActivity)/@0x5b5a8c9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ff303030 component=com.ronald.chordfinder/.MainActivity}
+12-13 02:32:36.457   543   566 V WindowManager:     ]}
+12-13 02:32:36.475   543   766 W UserManagerService: Requested status bar icon for non-badged user 0
+12-13 02:32:36.510   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.513   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.515   860   897 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@515f4a1 animAttr=0x4 type=OPEN isEntrance=true
+12-13 02:32:36.614   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.614   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.721   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.722   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.722   860   897 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@225260d
+12-13 02:32:36.722   860   897 W Looper  : Slow dispatch took 295ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@afc39dd m=0
+12-13 02:32:36.751   860   897 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#34) android.os.BinderProxy@e17c997@0
+12-13 02:32:36.757   860   897 V WindowManagerShell: Track 0 became idle
+12-13 02:32:36.757   860   897 V WindowManagerShell: All active transition animations finished
+12-13 02:32:36.780   543   566 V WindowManager: Finish Transition (#34): created at 12-13 02:32:36.172 collect-started=0.033ms request-sent=4.583ms started=6.257ms ready=20.62ms sent=254.239ms finished=583.183ms
+12-13 02:32:36.794   543  1110 W UserManagerService: Requested status bar icon for non-badged user 0
+12-13 02:32:36.794   543  1110 W UserManagerService: Requested status bar icon for non-badged user 0
+12-13 02:32:36.812   543   654 I ImeTracker: com.ronald.chordfinder:f5ffb387: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-13 02:32:36.812   543   654 I ImeTracker: com.ronald.chordfinder:f5ffb387: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-13 02:32:36.834   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.834   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:36.874  3248  3248 D AutofillManager: view not autofillable - not passing ime action check
+12-13 02:32:36.882  3248  3248 D AutofillManager: view not autofillable - not passing ime action check
+12-13 02:32:36.938   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:36.938   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.042   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.042   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.146   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.146   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.265   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.265   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.367   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.367   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.472   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.472   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.489  3248  3264 D EGL_emulation: app_time_stats: avg=45.13ms min=17.37ms max=267.30ms count=22
+12-13 02:32:37.574   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.574   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.678   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.678   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.782   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.782   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.886   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.886   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:37.990   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:37.990   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.094   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.094   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.134  4506  4506 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-13 02:32:38.135  4506  4506 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-13 02:32:38.148   146   146 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-13 02:32:38.148  4506  4507 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-13 02:32:38.277     0     0 I servicemanager: Caller(pid=4506,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-13 02:32:38.198   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.198   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.302   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.302   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.307  4508  4508 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-13 02:32:38.309  4508  4508 I AndroidRuntime: Using default boot image
+12-13 02:32:38.309  4508  4508 I AndroidRuntime: Leaving lock profiling enabled
+12-13 02:32:38.310  4508  4508 I app_process: Core platform API reporting enabled, enforcing=false
+12-13 02:32:38.311  4508  4508 I app_process: Using CollectorTypeCMC GC.
+12-13 02:32:38.343  4508  4508 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-13 02:32:38.348  4508  4508 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:38.348  4508  4508 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-13 02:32:38.348  4508  4508 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-13 02:32:38.349  4508  4508 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:38.349  4508  4508 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-13 02:32:38.350  4508  4508 W app_process: Unexpected CPU variant for x86: x86_64.
+12-13 02:32:38.350  4508  4508 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-13 02:32:38.351  4508  4508 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+12-13 02:32:38.351  4508  4508 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*2496447986]#PCL[/system/framework/android.test.base.jar*724373495]} | PCL[/system/framework/android.test.runner.jar*2496447986])
+12-13 02:32:38.360  4508  4508 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-13 02:32:38.360  4508  4508 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-13 02:32:38.361  4508  4508 D UiAutomationConnection: Created on user UserHandle{0}
+12-13 02:32:38.361  4508  4508 I UiAutomation: Initialized for user 0 on display 0
+12-13 02:32:38.361  4508  4508 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-13 02:32:38.362   543  1110 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-13 02:32:38.362   543  1110 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-13 02:32:38.363   543  1110 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.364   543   543 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-13 02:32:38.365  4508  4520 V UiAutomation: Init UiAutomation@51899e5[id=65, displayId=0, flags=0]
+12-13 02:32:38.366   543  2245 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:38.367   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.367   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.367   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.368   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.368   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.368   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:38.406   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.406   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.510   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.510   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.614   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.614   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.718   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.718   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.822   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.822   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:38.926   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:38.926   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:39.030   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:39.030   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:39.134   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:39.134   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:39.176   543  1731 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-13 02:32:39.238   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:39.238   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:39.273   358  1377 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 11767808
+12-13 02:32:39.342   358  4481 W android.hardware.audio@7.1-impl.ranchu: pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-13 02:32:39.342   358  4481 E android.hardware.audio@7.1-impl.ranchu: pcmWrite:260 failure: -1
+12-13 02:32:39.369  4508  4508 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-13 02:32:39.370   543  2175 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-13 02:32:39.370   543  2175 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 W IPCThreadState: Sending oneway calls to frozen process.
+12-13 02:32:39.371   543   543 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-13 02:32:39.371  4508  4508 D AndroidRuntime: Shutting down VM
+12-13 02:32:40.213  3248  3248 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-13 02:32:40.215   415   445 D audioserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-13 02:32:40.215   543  1858 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+12-13 02:32:40.242  3248  3264 D EGL_emulation: app_time_stats: avg=2752.63ms min=2752.63ms max=2752.63ms count=1
+12-13 02:32:40.391   415   522 D audioserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-13 02:32:41.252  3248  3264 D EGL_emulation: app_time_stats: avg=34.91ms min=14.48ms max=323.98ms count=27
+12-13 02:32:41.765  4531  4531 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-13 02:32:41.765  4531  4531 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-13 02:32:41.775   146   146 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-13 02:32:41.902     0     0 I servicemanager: Caller(pid=4531,uid=0,sid=u:r:su:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-13 02:32:41.775  4531  4532 I Gralloc4: mapper 4.x is not supported
