@@ -1,5 +1,5 @@
 [
-  {"v": "1.0.16", "date": "30 Nov 2026", "items": [
+  {"v": "1.0.16", "date": "13 Dec 2026", "items": [
     ["new", "Faster update downloads over 4 connections, with speed and time left"],
     ["new", "Interrupted downloads continue from where they stopped (▶ Lanjutkan)"],
     ["new", "Checks for updates every time the app is opened, quietly in the background"],
